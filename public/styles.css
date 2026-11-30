@@ -240,6 +240,7 @@ a { color: var(--accent-strong); }
 .step-hint {
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.45;
 }
 
 .field { min-width: 0; }
@@ -717,6 +718,7 @@ input.swatch::-moz-color-swatch { border: 0; border-radius: 5px; }
   grid-column: 2;
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.45;
 }
 
 .fillers {
