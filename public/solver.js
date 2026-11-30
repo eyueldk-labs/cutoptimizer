@@ -105,8 +105,11 @@ function solveList(model, ctx) {
   const missing = sum(targets) - placedCount(packing);
   const boards = plural(packing.sheets.length, 'board');
   if (big.length) {
+    const rest = sum(targets) - big.reduce((a, k) => a + k.qty, 0);
+    const restMissing = missing - big.reduce((a, k) => a + k.qty, 0);
     outcome.status = 'infeasible';
-    outcome.message = `${describeTooBig(model, big)} The rest ${missing - big.reduce((a, k) => a + k.qty, 0) > 0 ? 'only partly fit' : `fit on ${boards}`}.`;
+    outcome.message = describeTooBig(model, big);
+    if (rest > 0) outcome.message += restMissing > 0 ? ` ${plural(restMissing, 'other piece')} didn't fit either.` : ` The other pieces fit on ${boards}.`;
   } else if (missing > 0) {
     outcome.status = 'partial';
     outcome.message = `Not enough boards. ${plural(missing, 'piece')} didn't fit.`;
