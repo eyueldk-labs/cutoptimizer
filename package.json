@@ -1,0 +1,11 @@
+{
+  "name": "cutoptimizer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sheet cut-list optimizer that runs in the browser",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve public"
+  }
+}
