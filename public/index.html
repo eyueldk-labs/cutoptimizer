@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cut Optimizer · Sheet cut-list optimizer</title>
+  <meta name="description" content="Free cut-list optimizer for MDF and plywood sheets. Cut a list on the fewest boards, or find out how many pieces you can get from the boards you have.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='18' rx='2' fill='%230f766e'/%3E%3Cpath d='M14 7v18M14 16h15' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+  <header class="masthead">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"/><path d="M14 7v18M14 16h15"/></svg>
+      <div>
+        <h1>Cut Optimizer</h1>
+        <p class="tagline">Sheet cut-list optimizer</p>
+      </div>
+    </div>
+    <div class="masthead-actions">
+      <button type="button" class="btn btn-quiet" data-action="load-example">Load example</button>
+      <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form id="inputs" class="inputs" novalidate>
+      <section class="step" aria-labelledby="step-boards">
+        <header class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <div>
+            <h2 id="step-boards">Boards</h2>
+            <p class="step-hint">The sheets you are cutting from.</p>
+          </div>
+        </header>
+        <div id="boards" class="boards"></div>
+        <button type="button" class="btn btn-add" data-action="add-board">Add another board size</button>
+      </section>
+
+      <section class="step" aria-labelledby="step-pieces">
+        <header class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h2 id="step-pieces">Pieces</h2>
+            <p class="step-hint">The parts you want to cut. Sizes are finished sizes.</p>
+          </div>
+        </header>
+        <div id="pieces" class="pieces"></div>
+        <button type="button" class="btn btn-add" data-action="add-piece">Add piece</button>
+      </section>
+
+      <section class="step" aria-labelledby="step-goal">
+        <header class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h2 id="step-goal">Goal</h2>
+            <p class="step-hint">What should Cut Optimizer work out?</p>
+          </div>
+        </header>
+        <fieldset class="goal-cards">
+          <legend class="sr-only">Goal</legend>
+          <label class="goal-card">
+            <input type="radio" name="goal" value="list">
+            <span class="goal-title">Cut my list</span>
+            <span class="goal-sub">Exactly these quantities, on the fewest boards.</span>
+          </label>
+          <label class="goal-card">
+            <input type="radio" name="goal" value="ratio">
+            <span class="goal-title">Fill my boards, keep a ratio</span>
+            <span class="goal-sub">As many full sets as fit (like 15&nbsp;:&nbsp;12&nbsp;:&nbsp;12), then extras that keep the mix.</span>
+          </label>
+          <label class="goal-card">
+            <input type="radio" name="goal" value="minimum">
+            <span class="goal-title">Fill my boards, at least these</span>
+            <span class="goal-sub">Cut at least these, then as many more pieces as fit.</span>
+          </label>
+        </fieldset>
+        <fieldset id="fillers" class="fillers" hidden></fieldset>
+
+        <details class="more" id="more-settings">
+          <summary><span class="more-title">More settings</span> <span class="more-values" id="settings-summary"></span></summary>
+          <div class="settings-grid">
+            <fieldset class="setting">
+              <legend>Units</legend>
+              <div class="segmented">
+                <label><input type="radio" name="units" value="mm" data-scope="setting" data-field="units"><span>mm</span></label>
+                <label><input type="radio" name="units" value="cm" data-scope="setting" data-field="units"><span>cm</span></label>
+                <label><input type="radio" name="units" value="in" data-scope="setting" data-field="units"><span>inches</span></label>
+              </div>
+            </fieldset>
+            <div class="setting" id="kerf-field"></div>
+            <div class="setting" id="trim-field"></div>
+            <fieldset class="setting">
+              <legend>Cut style</legend>
+              <div class="choice-list">
+                <label><input type="radio" name="cutStyle" value="guillotine" data-scope="setting" data-field="cutStyle"><span><strong>Saw</strong> · straight through cuts, edge to edge</span></label>
+                <label><input type="radio" name="cutStyle" value="free" data-scope="setting" data-field="cutStyle"><span><strong>CNC</strong> · any layout</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="setting">
+              <legend>Search time</legend>
+              <div class="segmented">
+                <label><input type="radio" name="effort" value="fast" data-scope="setting" data-field="effort"><span>Fast</span></label>
+                <label><input type="radio" name="effort" value="thorough" data-scope="setting" data-field="effort"><span>Thorough</span></label>
+              </div>
+              <p class="field-hint">Thorough tries more layouts, for up to 6 seconds.</p>
+            </fieldset>
+          </div>
+        </details>
+
+        <div class="calc-row">
+          <button type="submit" class="btn btn-primary btn-big" id="calculate">Calculate</button>
+          <p class="calc-error" id="calc-error" role="alert"></p>
+        </div>
+      </section>
+    </form>
+
+    <section id="results" class="results" aria-labelledby="results-title" tabindex="-1">
+      <h2 id="results-title" class="results-title">Result</h2>
+      <div id="results-body"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Cut Optimizer runs in your browser. Nothing you enter leaves this page. <a href="https://github.com/eyueldk-labs/cutoptimizer">Source on GitHub</a></p>
+  </footer>
+  <p id="announcer" class="sr-only" aria-live="polite"></p>
+</body>
+</html>
