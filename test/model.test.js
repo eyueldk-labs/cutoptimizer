@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { convertUnits, decodeShare, encodeShare, exampleState, quantityLabel, sanitizeState } from '../public/model.js';
+
+test('a share link restores the same boards, pieces, settings, and goal', () => {
+  const state = exampleState();
+  state.parts[0].label = 'Drawer front – left';
+  assert.deepEqual(decodeShare(`#${encodeShare(state)}`), state);
+});
+
+test('a damaged or foreign hash loads nothing', () => {
+  assert.equal(decodeShare('#s=!!!'), null);
+  assert.equal(decodeShare('#other=1'), null);
+  assert.equal(decodeShare(`#s=${btoa('{"boards":"nope"}')}`), null);
+});
+
+test('sanitizing rejects bad numbers and keeps labels as plain text', () => {
+  const state = sanitizeState({
+    boards: [{ id: 'b1', width: 2440, height: -5, quantity: 2.5 }],
+    parts: [
+      { id: 'p1', label: '<img src=x onerror=alert(1)>', width: '300', height: 1e9, quantity: -1, color: 'red' },
+      { id: 'p1', label: 'Duplicate id', width: 10, height: 10, quantity: 3 },
+    ],
+    settings: { units: 'furlong', kerf: 'wide', cutStyle: 'laser' },
+    goal: { kind: 'maximize', fillers: ['p1', 'ghost'] },
+  });
+  assert.equal(state.boards[0].height, null);
+  assert.equal(state.boards[0].quantity, 1);
+  assert.equal(state.parts[0].label, '<img src=x onerror=alert(1)>');
+  assert.equal(state.parts[0].width, 300);
+  assert.equal(state.parts[0].height, null);
+  assert.equal(state.parts[0].quantity, 0);
+  assert.match(state.parts[0].color, /^#[0-9a-f]{6}$/);
+  assert.notEqual(state.parts[1].id, state.parts[0].id);
+  assert.deepEqual(state.settings, { units: 'mm', kerf: 0, edgeTrim: 0, cutStyle: 'guillotine', effort: 'fast' });
+  assert.deepEqual(state.goal, { kind: 'maximize', rule: 'minimum', fillers: ['p1'] });
+});
+
+test('fill goals never keep an unlimited board', () => {
+  const state = sanitizeState({ ...exampleState(), boards: [{ id: 'b1', width: 100, height: 100, quantity: null }] });
+  assert.equal(state.boards[0].quantity, 1);
+  const list = sanitizeState({ ...exampleState(), goal: { kind: 'list' }, boards: [{ id: 'b1', width: 100, height: 100, quantity: null }] });
+  assert.equal(list.boards[0].quantity, null);
+});
+
+test('switching units converts every length', () => {
+  const inches = convertUnits(exampleState(), 'in');
+  assert.equal(inches.settings.units, 'in');
+  assert.equal(inches.boards[0].width, 96.063);
+  assert.equal(inches.parts[2].width, 15.748);
+  assert.equal(inches.settings.kerf, 0.118);
+  const back = convertUnits(inches, 'mm');
+  assert.equal(back.boards[0].width, 2440);
+});
+
+test('the quantity column is named after the goal', () => {
+  assert.equal(quantityLabel({ kind: 'list' }), 'Quantity');
+  assert.equal(quantityLabel({ kind: 'maximize', rule: 'ratio' }), 'Ratio');
+  assert.equal(quantityLabel({ kind: 'maximize', rule: 'minimum', fillers: [] }), 'At least');
+});
