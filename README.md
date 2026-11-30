@@ -51,7 +51,7 @@ Source: [github.com/eyueldk-labs/cutoptimizer](https://github.com/eyueldk-labs/c
 
 ## Deploy
 
-The site is a Cloudflare Worker that serves `public/` as static assets on `cut.pages.et` (see `wrangler.jsonc`). Deploy with:
+The site is a Cloudflare Worker on `cut.pages.et` (see `wrangler.jsonc`). `scripts/build-worker.mjs` packs the files in `public/` into one Worker script, `dist/worker.js`, and wrangler runs it before every deploy. Deploy with:
 
 ```bash
 npx wrangler@4 deploy
