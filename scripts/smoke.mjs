@@ -55,7 +55,7 @@ async function calculate(page) {
   await page.click('#calculate');
   await page.waitForSelector('.result .banner', { timeout: 15000 });
   return page.evaluate(() => ({
-    label: document.querySelector('.banner-label').textContent,
+    label: ({ 'banner-ok': 'Fits', 'banner-warn': 'Partly fits', 'banner-bad': "Doesn't fit" })[[...document.querySelector('.result .banner').classList].find((c) => c !== 'banner')],
     message: document.querySelector('.banner-message').textContent,
     stats: Object.fromEntries([...document.querySelectorAll('.stat')].map((s) => [s.querySelector('dt').textContent, s.querySelector('dd').textContent])),
     sheets: document.querySelectorAll('.sheet-svg').length,
@@ -111,8 +111,8 @@ for (const [width, height] of [[1280, 900], [390, 844]]) {
   await calculate(page);
   await page.click('.cuts summary');
   await page.hover('.cut-list li:nth-child(3)');
-  await page.screenshot({ path: join(shots, '1280-dark-list.png'), fullPage: true });
   check(await page.$('.cut-line.is-active') !== null, 'hovering a cut highlights it on the diagram');
+  await page.screenshot({ path: join(shots, '1280-dark-list.png'), fullPage: true });
   check(errors.length === 0, `dark: no console errors ${errors.join(' | ')}`);
   await context.close();
 }

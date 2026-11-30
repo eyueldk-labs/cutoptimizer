@@ -11,6 +11,8 @@ const ICONS = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+  check: 'M20 6 9 17l-5-5',
+  alert: 'M12 8v5M12 16.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
 };
 
@@ -714,7 +716,7 @@ function setResultsEmpty() {
 
 function revealResults() {
   const rect = els.results.getBoundingClientRect();
-  if (rect.top > window.innerHeight * 0.6 || rect.bottom < 0) {
+  if (rect.top < 0 || rect.top > window.innerHeight * 0.6) {
     els.results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 }
@@ -722,8 +724,7 @@ function revealResults() {
 function renderResults() {
   if (view.phase === 'error') {
     els.body.replaceChildren(h('div', { class: 'banner banner-bad', role: 'alert' },
-      h('p', { class: 'banner-label', text: 'Something went wrong' }),
-      h('p', { text: view.message })));
+      h('p', { class: 'banner-message' }, icon('alert'), h('span', { text: `Something went wrong. ${view.message}` }))));
     return;
   }
   if (view.phase !== 'done') {
@@ -738,9 +739,17 @@ function renderResults() {
   els.body.replaceChildren(resultView(view.result, view.problem, view.stale));
 }
 
+function pieceCode(i) {
+  return i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(65 + Math.floor(i / 26) - 1)}${String.fromCharCode(65 + (i % 26))}`;
+}
+
+function swatch(part) {
+  return h('span', { class: 'code-dot', style: `background:${part.color};color:${textColor(part.color)}`, 'aria-hidden': 'true', text: part.code });
+}
+
 function resultView(result, problem, stale) {
   const units = problem.settings.units;
-  const parts = new Map(problem.parts.map((p, i) => [p.id, { ...p, name: p.label || `Piece ${i + 1}` }]));
+  const parts = new Map(problem.parts.map((p, i) => [p.id, { ...p, name: p.label || `Piece ${i + 1}`, code: pieceCode(i) }]));
   const boards = new Map(problem.boards.map((b, i) => [b.id, { ...b, name: b.label || `Board ${i + 1}` }]));
   return h('div', { class: `result${stale ? ' is-stale' : ''}` },
     h('div', { class: 'stale-note', hidden: !stale },
@@ -760,8 +769,7 @@ function banner(result, parts) {
   const tone = { ok: 'ok', partial: 'warn', infeasible: 'bad' }[result.status];
   const missing = Object.entries(result.unplaced).map(([id, n]) => `${n} × ${parts.get(id)?.name ?? id}`);
   return h('div', { class: `banner banner-${tone}` },
-    h('p', { class: 'banner-label', text: STATUS_LABEL[result.status] }),
-    h('p', { class: 'banner-message', text: result.message }),
+    h('p', { class: 'banner-message' }, icon(result.status === 'ok' ? 'check' : 'alert'), h('span', { class: 'sr-only', text: `${STATUS_LABEL[result.status]}: ` }), h('span', { text: result.message })),
     missing.length ? h('p', { class: 'banner-missing', text: `Not placed: ${missing.join(', ')}.` }) : null,
     result.stoppedEarly ? h('p', { class: 'banner-note', text: 'The search hit its time limit. Try Thorough in More settings for a better layout.' }) : null);
 }
@@ -795,7 +803,7 @@ function partTable(result, problem, parts, units) {
     else if (diff > 0) note = `${diff} extra`;
     else if (placed > 0) note = goal.kind === 'list' ? 'All cut' : 'Exactly';
     return h('tr', { class: diff < 0 ? 'is-short' : null },
-      h('th', { scope: 'row' }, h('span', { class: 'dot', style: `background:${p.color}` }), h('span', { text: part.name })),
+      h('th', { scope: 'row' }, swatch(part), h('span', { text: part.name })),
       h('td', { class: 'num col-size', text: `${fmt(p.width, units)} × ${fmt(p.height, units)}` }),
       h('td', { class: 'num', text: String(p.quantity) }),
       h('td', { class: 'num strong', text: String(placed) }),
@@ -835,7 +843,8 @@ function sheetFigure(group, n, parts, boards, units) {
       count > 1 ? h('span', { class: 'badge', text: `Same layout × ${count}` }) : null,
       h('span', { class: 'sheet-meta', text: `${board?.name ?? 'Board'} · ${fmt(sheet.width, units)} × ${fmt(sheet.height, units)} ${M.UNITS[units].label} · ${sheet.placements.length} pieces · ${(used * 100).toFixed(1)}% used` })),
     sheetSvg(sheet, parts, units, n),
-    sheet.cuts?.length ? cutList(sheet.cuts, units) : null);
+    narrow.matches && sheet.width > sheet.height ? h('p', { class: 'sheet-note', text: 'Shown upright to fit your screen. Pieces keep their real sizes.' }) : null,
+    sheet.cuts?.length ? cutList(sheet.cuts, units, narrow.matches && sheet.width > sheet.height) : null);
 }
 
 function textColor(hex) {
@@ -856,8 +865,8 @@ function pieceLabel(p, part, units, base) {
   const dims = `${fmt(p.w, units)} × ${fmt(p.h, units)}`;
   const cx = p.x + p.w / 2;
   const cy = p.y + p.h / 2;
-  const min = base * 0.62;
-  for (const [lines, turned] of [[[part.name, dims], false], [[dims], false], [[part.name, dims], true], [[dims], true]]) {
+  const min = base * 0.55;
+  for (const [lines, turned] of [[[part.name, dims], false], [[part.name, dims], true], [[dims], false], [[dims], true], [[part.code], false]]) {
     const size = turned ? labelFont(lines, p.h, p.w, base) : labelFont(lines, p.w, p.h, base);
     if (size < min) continue;
     const text = h('svg:text', {
@@ -877,7 +886,22 @@ function pieceLabel(p, part, units, base) {
   return null;
 }
 
-function sheetSvg(sheet, parts, units, n) {
+const narrow = matchMedia('(max-width: 640px)');
+
+function upright(sheet) {
+  if (!narrow.matches || sheet.width <= sheet.height) return sheet;
+  return {
+    ...sheet,
+    width: sheet.height,
+    height: sheet.width,
+    placements: sheet.placements.map((p) => ({ ...p, x: p.y, y: p.x, w: p.h, h: p.w })),
+    cuts: sheet.cuts?.map((c) => ({ ...c, x1: c.y1, y1: c.x1, x2: c.y2, y2: c.x2 })),
+    turned: true,
+  };
+}
+
+function sheetSvg(source, parts, units, n) {
+  const sheet = upright(source);
   const W = sheet.width;
   const H = sheet.height;
   const big = Math.max(W, H);
@@ -921,18 +945,19 @@ function sheetSvg(sheet, parts, units, n) {
   return svg;
 }
 
-function describeCut(c, units) {
-  const panel = `${fmt(c.panel.w, units)} × ${fmt(c.panel.h, units)}`;
+function describeCut(c, units, turned) {
+  const [pw, ph] = turned ? [c.panel.h, c.panel.w] : [c.panel.w, c.panel.h];
+  const panel = `${fmt(pw, units)} × ${fmt(ph, units)}`;
   const offset = `${fmt(c.offset, units)} ${M.UNITS[units].label}`;
-  return c.direction === 'horizontal'
-    ? `Horizontal cut across the ${panel} panel, ${offset} from its top edge.`
-    : `Vertical cut across the ${panel} panel, ${offset} from its left edge.`;
+  return (c.direction === 'horizontal') !== turned
+    ? `${offset} from the top edge, straight across the ${panel} panel.`
+    : `${offset} from the left edge, straight across the ${panel} panel.`;
 }
 
-function cutList(cuts, units) {
+function cutList(cuts, units, turned) {
   return h('details', { class: 'cuts' },
     h('summary', { text: `Cut sequence (${cuts.length} cuts)` }),
-    h('ol', { class: 'cut-list' }, cuts.map((c) => h('li', { tabindex: 0, data: { order: c.order }, text: describeCut(c, units) }))));
+    h('ol', { class: 'cut-list' }, cuts.map((c) => h('li', { tabindex: 0, data: { order: c.order }, text: describeCut(c, units, turned) }))));
 }
 
 function highlightCut(event) {
@@ -962,4 +987,5 @@ async function copyLink(btn) {
 renderAll();
 renderResults();
 bindEvents();
+narrow.addEventListener('change', () => { if (view.phase === 'done') renderResults(); });
 if (start.fromShare) calculate();
