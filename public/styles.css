@@ -581,11 +581,6 @@ input.piece-name { flex: 1; min-width: 0; }
   justify-items: start;
 }
 
-.piece-preview {
-  flex: none;
-  line-height: 0;
-}
-
 .piece-actions {
   grid-area: act;
   display: flex;
@@ -630,17 +625,6 @@ input.swatch::-moz-color-swatch { border: 0; border-radius: 5px; }
   color: var(--accent-strong);
 }
 
-.mini-piece {
-  display: block;
-  width: 44px;
-  height: 30px;
-}
-
-.mini-part {
-  stroke: rgb(0 0 0 / 0.45);
-  stroke-width: 0.5;
-}
-
 .empty-note {
   padding: 12px;
   color: var(--muted);
@@ -652,8 +636,6 @@ input.swatch::-moz-color-swatch { border: 0; border-radius: 5px; }
   .piece {
     grid-template-columns: minmax(0, 1fr) 84px 84px 60px 40px 70px;
   }
-
-  .mini-piece { width: 36px; height: 24px; }
 
   .piece-header {
     display: grid;
@@ -1240,4 +1222,12 @@ fieldset.setting {
   .sheet { break-inside: avoid; }
   .cut-list { max-height: none; overflow: visible; columns: 2; }
   .cuts summary { color: #000; }
+}
+
+.stat dd { display: grid; }
+.stat-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .chip { min-height: 40px; }
 }

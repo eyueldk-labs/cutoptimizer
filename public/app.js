@@ -36,6 +36,7 @@ const els = {
 const start = loadInitialState();
 let state = start.state;
 let view = { phase: 'empty' };
+let attempted = false;
 let run = null;
 let runSeq = 0;
 let undoState = null;
@@ -219,8 +220,7 @@ function pieceRow(p, i, qtyLabel) {
       h('label', { class: 'sr-only', for: `${id}-color`, text: `Colour for ${name}` }),
       h('input', { type: 'color', id: `${id}-color`, class: 'swatch', value: p.color, data: { scope: 'part', id: p.id, field: 'color' } }),
       h('label', { class: 'sr-only', for: `${id}-name`, text: `Name of piece ${i + 1}` }),
-      h('input', { type: 'text', id: `${id}-name`, class: 'piece-name', value: p.label, placeholder: `Piece ${i + 1}`, maxlength: M.LIMITS.label, data: { scope: 'part', id: p.id, field: 'label' } }),
-      h('div', { class: 'piece-preview', 'aria-hidden': 'true' })),
+      h('input', { type: 'text', id: `${id}-name`, class: 'piece-name', value: p.label, placeholder: `Piece ${i + 1}`, maxlength: M.LIMITS.label, data: { scope: 'part', id: p.id, field: 'label' } })),
     h('div', { class: 'piece-w' }, numberField({ id: `${id}-w`, label: 'Width', value: p.width, units, compact: true, data: { scope: 'part', id: p.id, field: 'width' } })),
     h('div', { class: 'piece-h' }, numberField({ id: `${id}-h`, label: 'Height', value: p.height, units, compact: true, data: { scope: 'part', id: p.id, field: 'height' } })),
     h('div', { class: 'piece-q' }, numberField({ id: `${id}-q`, label: qtyLabel, value: p.quantity, integer: true, compact: true, data: { scope: 'part', id: p.id, field: 'quantity' } })),
@@ -244,23 +244,6 @@ function setRotateButton(btn, p, name) {
   btn.setAttribute('aria-label', `Allow rotating ${name}`);
   btn.title = p.rotate ? 'Can rotate (MDF has no grain)' : 'Fixed: the width runs along the board width, for grain';
   btn.replaceChildren(icon(p.rotate ? 'rotate' : 'lock'));
-}
-
-function piecePreview(p) {
-  const box = { w: 44, h: 30 };
-  const board = state.boards.find((b) => b.width > 0 && b.height > 0);
-  const svg = h('svg:svg', { viewBox: `0 0 ${box.w} ${box.h}`, class: 'mini-piece' });
-  if (!board) return svg;
-  const s = Math.min(box.w / board.width, box.h / board.height);
-  const bw = board.width * s;
-  const bh = board.height * s;
-  const ox = (box.w - bw) / 2;
-  const oy = (box.h - bh) / 2;
-  svg.append(h('svg:rect', { x: ox, y: oy, width: bw, height: bh, class: 'mini-sheet' }));
-  if (p.width > 0 && p.height > 0) {
-    svg.append(h('svg:rect', { x: ox, y: oy, width: Math.min(bw, Math.max(2, p.width * s)), height: Math.min(bh, Math.max(2, p.height * s)), fill: p.color, class: 'mini-part' }));
-  }
-  return svg;
 }
 
 function usableBoards() {
@@ -327,11 +310,22 @@ function refreshDerived() {
     const row = els.pieces.querySelector(`.piece[data-id="${p.id}"]`);
     if (!row) return;
     const prefix = `part-${p.id}`;
-    row.querySelector('.piece-preview').replaceChildren(piecePreview(p));
     setRotateButton(row.querySelector('.rot-btn'), p, pieceName(p, i));
-    showIssue(row, prefix, pieceIssue(p), row.querySelector('.piece-error'), ['w', 'h', 'q', 'rot']);
+    const blank = !(p.width > 0) && !(p.height > 0) && !attempted;
+    showIssue(row, prefix, blank ? null : pieceIssue(p), row.querySelector('.piece-error'), ['w', 'h', 'q', 'rot']);
   });
   renderSettingsSummary();
+}
+
+const PIECES_HINT = {
+  list: 'The parts you want to cut. Sizes are finished sizes.',
+  ratio: 'Quantities are a ratio. 15 : 12 : 12 means each set has 15, 12 and 12 pieces.',
+  minimum: 'Quantities are minimums. Extra pieces are added once these all fit.',
+};
+
+function renderPiecesHint() {
+  const key = state.goal.kind === 'list' ? 'list' : state.goal.rule;
+  document.getElementById('pieces-hint').textContent = PIECES_HINT[key];
 }
 
 function renderGoal() {
@@ -451,6 +445,7 @@ function setGoal(value) {
     renderBoards();
     renderPieces();
     renderFillers();
+    renderPiecesHint();
   });
   changed();
 }
@@ -621,6 +616,10 @@ function blockingIssue() {
 }
 
 function calculate() {
+  if (!attempted) {
+    attempted = true;
+    refreshDerived();
+  }
   const issue = blockingIssue();
   if (issue) {
     els.calcError.textContent = issue.text;
@@ -716,7 +715,7 @@ function setResultsEmpty() {
 
 function revealResults() {
   const rect = els.results.getBoundingClientRect();
-  if (rect.top < 0 || rect.top > window.innerHeight * 0.6) {
+  if (rect.top < 0 || rect.top > window.innerHeight * 0.3) {
     els.results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 }
@@ -767,10 +766,8 @@ function resultView(result, problem, stale) {
 
 function banner(result, parts) {
   const tone = { ok: 'ok', partial: 'warn', infeasible: 'bad' }[result.status];
-  const missing = Object.entries(result.unplaced).map(([id, n]) => `${n} × ${parts.get(id)?.name ?? id}`);
   return h('div', { class: `banner banner-${tone}` },
     h('p', { class: 'banner-message' }, icon(result.status === 'ok' ? 'check' : 'alert'), h('span', { class: 'sr-only', text: `${STATUS_LABEL[result.status]}: ` }), h('span', { text: result.message })),
-    missing.length ? h('p', { class: 'banner-missing', text: `Not placed: ${missing.join(', ')}.` }) : null,
     result.stoppedEarly ? h('p', { class: 'banner-note', text: 'The search hit its time limit. Try Thorough in More settings for a better layout.' }) : null);
 }
 
@@ -782,11 +779,10 @@ function summary(result, problem) {
   const chips = [
     ['Boards used', finite ? `${result.sheets.length} of ${available}` : String(result.sheets.length)],
     ['Pieces', String(placed)],
-    ['Material used', `${(result.efficiency * 100).toFixed(1)}%`],
-    ['Left over', `${(result.wasteArea * area.perUnit2).toFixed(2)} ${area.label}`],
+    ['Material used', `${(result.efficiency * 100).toFixed(1)}%`, `${(result.wasteArea * area.perUnit2).toFixed(2)} ${area.label} left over`],
   ];
   if (result.sets !== undefined) chips.splice(1, 0, ['Complete sets', String(result.sets)]);
-  return h('dl', { class: 'chips' }, chips.map(([label, value]) => h('div', { class: 'stat' }, h('dt', { text: label }), h('dd', { text: value }))));
+  return h('dl', { class: 'chips' }, chips.map(([label, value, sub]) => h('div', { class: 'stat' }, h('dt', { text: label }), h('dd', null, h('span', { text: value }), sub ? h('span', { class: 'stat-sub', text: sub }) : null))));
 }
 
 function partTable(result, problem, parts, units) {
@@ -862,10 +858,10 @@ function labelFont(lines, boxW, boxH, base) {
 }
 
 function pieceLabel(p, part, units, base) {
-  const dims = `${fmt(p.w, units)} × ${fmt(p.h, units)}`;
+  const dims = `${fmt(part.width, units)} × ${fmt(part.height, units)}`;
   const cx = p.x + p.w / 2;
   const cy = p.y + p.h / 2;
-  const min = base * 0.55;
+  const min = base * 0.72;
   for (const [lines, turned] of [[[part.name, dims], false], [[part.name, dims], true], [[dims], false], [[dims], true], [[part.code], false]]) {
     const size = turned ? labelFont(lines, p.h, p.w, base) : labelFont(lines, p.w, p.h, base);
     if (size < min) continue;
@@ -985,6 +981,7 @@ async function copyLink(btn) {
 }
 
 renderAll();
+renderPiecesHint();
 renderResults();
 bindEvents();
 narrow.addEventListener('change', () => { if (view.phase === 'done') renderResults(); });
