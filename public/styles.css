@@ -884,8 +884,12 @@ fieldset.setting {
   z-index: 5;
   display: grid;
   gap: 8px;
-  padding: 20px 0 14px;
-  background: linear-gradient(to bottom, transparent, var(--bg) 18px);
+  margin-inline: -12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
 }
 
 .calc-stale {
@@ -1268,3 +1272,22 @@ fieldset.setting {
 }
 
 @media print { .calc-row { display: none; } }
+
+.more-wrap .more { margin-top: 0; background: var(--surface); }
+
+.sheet-tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  input[type="text"], input[type="number"] { min-height: 44px; }
+  input.swatch { width: 44px; height: 44px; }
+  .segmented span { padding-block: 12px; }
+  .footer a { display: inline-block; padding-block: 12px; }
+}

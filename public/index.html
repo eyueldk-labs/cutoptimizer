@@ -28,36 +28,12 @@
 
   <main class="layout">
     <form id="inputs" class="inputs" novalidate>
-      <section class="step" aria-labelledby="step-boards">
+      <section class="step" aria-labelledby="step-goal">
         <header class="step-head">
           <span class="step-num" aria-hidden="true">1</span>
           <div>
-            <h2 id="step-boards">Boards</h2>
-            <p class="step-hint">The sheets you are cutting from.</p>
-          </div>
-        </header>
-        <div id="boards" class="boards"></div>
-        <button type="button" class="btn btn-add" data-action="add-board">Add another board size</button>
-      </section>
-
-      <section class="step" aria-labelledby="step-pieces">
-        <header class="step-head">
-          <span class="step-num" aria-hidden="true">2</span>
-          <div>
-            <h2 id="step-pieces">Pieces</h2>
-            <p class="step-hint" id="pieces-hint" aria-live="polite">The parts you want to cut. Sizes are finished sizes.</p>
-          </div>
-        </header>
-        <div id="pieces" class="pieces"></div>
-        <button type="button" class="btn btn-add" data-action="add-piece">Add piece</button>
-      </section>
-
-      <section class="step" aria-labelledby="step-goal">
-        <header class="step-head">
-          <span class="step-num" aria-hidden="true">3</span>
-          <div>
             <h2 id="step-goal">Goal</h2>
-            <p class="step-hint">What should Cut Optimizer work out?</p>
+            <p class="step-hint">What do you want to work out?</p>
           </div>
         </header>
         <fieldset class="goal-cards">
@@ -78,8 +54,36 @@
             <span class="goal-sub">Cut at least these, then as many more pieces as fit.</span>
           </label>
         </fieldset>
-        <fieldset id="fillers" class="fillers" hidden></fieldset>
 
+
+      </section>
+
+      <section class="step" aria-labelledby="step-boards">
+        <header class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h2 id="step-boards">Boards</h2>
+            <p class="step-hint">The sheets you are cutting from.</p>
+          </div>
+        </header>
+        <div id="boards" class="boards"></div>
+        <button type="button" class="btn btn-add" data-action="add-board">Add another board size</button>
+      </section>
+
+      <section class="step" aria-labelledby="step-pieces">
+        <header class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h2 id="step-pieces">Pieces</h2>
+            <p class="step-hint" id="pieces-hint" aria-live="polite">The parts you want to cut. Sizes are finished sizes.</p>
+          </div>
+        </header>
+        <div id="pieces" class="pieces"></div>
+        <button type="button" class="btn btn-add" data-action="add-piece">Add piece</button>
+        <fieldset id="fillers" class="fillers" hidden></fieldset>
+      </section>
+
+      <div class="more-wrap">
         <details class="more" id="more-settings">
           <summary><span class="more-title">More settings</span> <span class="more-values" id="settings-summary"></span></summary>
           <div class="settings-grid">
@@ -110,8 +114,8 @@
             </fieldset>
           </div>
         </details>
+      </div>
 
-      </section>
 
       <div class="calc-row">
         <p class="calc-stale" id="calc-stale" hidden>You changed something. The result is out of date.</p>

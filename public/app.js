@@ -746,7 +746,7 @@ function renderResults() {
         h('svg:rect', { x: 2, y: 2, width: 116, height: 60, rx: 3 }),
         h('svg:path', { d: 'M46 2v60M2 30h44M46 40h72M84 2v38' })),
       h('p', { class: 'empty-title', text: 'Your layout will appear here' }),
-      h('p', { text: 'Check the boards and pieces, pick a goal, then press Calculate.' })));
+      h('p', { text: 'Pick a goal, check the boards and pieces, then press Calculate.' })));
     return;
   }
   els.body.replaceChildren(resultView(view.result, view.problem, view.stale));
@@ -827,7 +827,7 @@ function partTable(result, problem, parts, units) {
         h('th', { scope: 'col', class: 'num col-size', text: `Size (${M.UNITS[units].label})` }),
         h('th', { scope: 'col', class: 'num', text: wantedLabel }),
         h('th', { scope: 'col', class: 'num', text: 'Placed' }),
-        h('th', { scope: 'col' }, h('span', { class: 'sr-only', text: 'Difference' })))),
+        h('th', { scope: 'col', text: 'Difference' }))),
       h('tbody', null, rows)));
 }
 
@@ -839,10 +839,10 @@ function sheetList(result, parts, boards, units) {
     if (last && last.sig === sig) last.count++;
     else groups.push({ sig, sheet, index, count: 1 });
   });
-  return h('div', { class: 'sheets' }, groups.map((g, n) => sheetFigure(g, n, parts, boards, units)));
+  return h('div', { class: 'sheets' }, groups.map((g, n) => sheetFigure(g, n, parts, boards, units, result.status !== 'ok')));
 }
 
-function sheetFigure(group, n, parts, boards, units) {
+function sheetFigure(group, n, parts, boards, units, partial) {
   const { sheet, index, count } = group;
   const board = boards.get(sheet.boardId);
   const used = sheet.placements.reduce((a, p) => a + p.w * p.h, 0) / (sheet.width * sheet.height);
@@ -851,6 +851,7 @@ function sheetFigure(group, n, parts, boards, units) {
     h('figcaption', null,
       h('span', { class: 'sheet-title', text: title }),
       count > 1 ? h('span', { class: 'badge', text: `Same layout × ${count}` }) : null,
+      partial ? h('span', { class: 'sheet-tag', text: 'Incomplete: not every piece fits' }) : null,
       h('span', { class: 'sheet-meta', text: `${board?.name ?? 'Board'} · ${fmt(sheet.width, units)} × ${fmt(sheet.height, units)} ${M.UNITS[units].label} · ${sheet.placements.length} pieces · ${(used * 100).toFixed(1)}% used` })),
     sheetSvg(sheet, parts, units, n),
     sheetLegend(sheet, parts, units),
