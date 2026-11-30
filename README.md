@@ -1,6 +1,6 @@
 # Cut Optimizer
 
-Cut Optimizer is a free cut-list optimizer for sheet goods such as MDF and plywood. It runs in the browser, with no build step and no server code.
+Cut Optimizer is a free cut-list optimizer for sheet goods such as MDF and plywood. It runs in the browser, with no build step and no server code. Use it at https://cut.pages.et.
 
 It answers two questions:
 
@@ -48,3 +48,11 @@ node scripts/smoke.mjs shots
 - `wrangler.jsonc` serves `public` as static assets on Cloudflare Workers.
 
 Source: [github.com/eyueldk-labs/cutoptimizer](https://github.com/eyueldk-labs/cutoptimizer)
+
+## Deploy
+
+The site is a Cloudflare Worker that serves `public/` as static assets on `cut.pages.et` (see `wrangler.jsonc`). Deploy with:
+
+```bash
+npx wrangler@4 deploy
+```

@@ -1,7 +1,10 @@
 {
   "name": "cutoptimizer",
   "compatibility_date": "2026-11-01",
+  "account_id": "e9fc252cbf325df762ccd1a1ccca3ba7",
   "assets": {
     "directory": "./public"
-  }
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "cut.pages.et", "custom_domain": true }]
 }
