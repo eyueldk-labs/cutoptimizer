@@ -879,9 +879,21 @@ fieldset.setting {
 }
 
 .calc-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: grid;
   gap: 8px;
-  margin-top: 16px;
+  padding: 20px 0 14px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 18px);
+}
+
+.calc-stale {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--warn-text);
+  text-align: center;
 }
 
 .results {
@@ -1013,7 +1025,7 @@ fieldset.setting {
 
 .chips {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 14px;
 }
@@ -1229,5 +1241,30 @@ fieldset.setting {
 
 @media (pointer: coarse) {
   .icon-btn { width: 44px; height: 44px; }
-  .chip { min-height: 40px; }
+  .chip { min-height: 44px; }
 }
+
+.stat-sub { white-space: nowrap; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.legend li { display: flex; align-items: center; }
+.legend .code-dot { margin-right: 6px; }
+.legend-count { margin-left: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .icon-btn, .rot-btn { width: 44px; height: 44px; }
+  .chip, .masthead-actions .btn { min-height: 44px; }
+  .piece-actions { gap: 12px; }
+  .chips[style*="--n:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media print { .calc-row { display: none; } }

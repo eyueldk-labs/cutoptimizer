@@ -111,11 +111,13 @@
           </div>
         </details>
 
-        <div class="calc-row">
-          <button type="submit" class="btn btn-primary btn-big" id="calculate">Calculate</button>
-          <p class="calc-error" id="calc-error" role="alert"></p>
-        </div>
       </section>
+
+      <div class="calc-row">
+        <p class="calc-stale" id="calc-stale" hidden>You changed something. The result is out of date.</p>
+        <button type="submit" class="btn btn-primary btn-big" id="calculate">Calculate</button>
+        <p class="calc-error" id="calc-error" role="alert"></p>
+      </div>
     </form>
 
     <section id="results" class="results" aria-labelledby="results-title" tabindex="-1">

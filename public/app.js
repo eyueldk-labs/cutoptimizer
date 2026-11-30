@@ -28,6 +28,7 @@ const els = {
   results: $('#results'),
   body: $('#results-body'),
   calculate: $('#calculate'),
+  calcStale: $('#calc-stale'),
   calcError: $('#calc-error'),
   announcer: $('#announcer'),
   clear: document.querySelector('[data-action="clear"]'),
@@ -325,7 +326,11 @@ const PIECES_HINT = {
 
 function renderPiecesHint() {
   const key = state.goal.kind === 'list' ? 'list' : state.goal.rule;
-  document.getElementById('pieces-hint').textContent = PIECES_HINT[key];
+  const named = state.parts.filter((p) => p.quantity > 0).slice(0, 4).map((p) => `${p.quantity} ${pieceName(p)}`);
+  const text = key === 'ratio' && named.length > 1
+    ? `Quantities are a ratio. Each set is ${named.join(', ')}${state.parts.length > 4 ? ', and so on' : ''}.`
+    : PIECES_HINT[key];
+  document.getElementById('pieces-hint').textContent = text;
 }
 
 function renderGoal() {
@@ -452,6 +457,7 @@ function setGoal(value) {
 
 function changed() {
   save();
+  renderPiecesHint();
   refreshDerived();
   els.calcError.textContent = '';
   if (undoState) {
@@ -463,7 +469,14 @@ function changed() {
     view.stale = true;
     els.body.querySelector('.result')?.classList.add('is-stale');
     els.body.querySelector('.stale-note')?.removeAttribute('hidden');
+    syncCalcButton();
   }
+}
+
+function syncCalcButton() {
+  const stale = view.phase === 'done' && view.stale;
+  els.calcStale.hidden = !stale || Boolean(run);
+  els.calculate.textContent = run ? 'Calculating…' : stale ? 'Calculate again' : 'Calculate';
 }
 
 function focusId(id) {
@@ -631,11 +644,12 @@ function calculate() {
   const problem = structuredClone(M.toProblem(state));
   const id = ++runSeq;
   run = { id, worker: null, timer: setTimeout(showRunning, 150) };
-  els.calculate.textContent = 'Calculating…';
+  syncCalcButton();
   const done = (result) => {
     if (run?.id !== id) return;
     stopWorker();
     view = { phase: 'done', result, problem, stale: false };
+    syncCalcButton();
     renderResults();
     announce(`${STATUS_LABEL[result.status]}. ${result.message}`);
     revealResults();
@@ -679,7 +693,7 @@ function stopWorker() {
   clearTimeout(run.timer);
   run.worker?.terminate();
   run = null;
-  els.calculate.textContent = 'Calculate';
+  syncCalcButton();
 }
 
 function cancelRun() {
@@ -779,10 +793,10 @@ function summary(result, problem) {
   const chips = [
     ['Boards used', finite ? `${result.sheets.length} of ${available}` : String(result.sheets.length)],
     ['Pieces', String(placed)],
-    ['Material used', `${(result.efficiency * 100).toFixed(1)}%`, `${(result.wasteArea * area.perUnit2).toFixed(2)} ${area.label} left over`],
+    ['Material used', `${(result.efficiency * 100).toFixed(1)}%`, `${(result.wasteArea * area.perUnit2).toFixed(2)} ${area.label} offcuts`],
   ];
   if (result.sets !== undefined) chips.splice(1, 0, ['Complete sets', String(result.sets)]);
-  return h('dl', { class: 'chips' }, chips.map(([label, value, sub]) => h('div', { class: 'stat' }, h('dt', { text: label }), h('dd', null, h('span', { text: value }), sub ? h('span', { class: 'stat-sub', text: sub }) : null))));
+  return h('dl', { class: 'chips', style: `--n:${chips.length}` }, chips.map(([label, value, sub]) => h('div', { class: 'stat' }, h('dt', { text: label }), h('dd', null, h('span', { text: value }), sub ? h('span', { class: 'stat-sub', text: sub }) : null))));
 }
 
 function partTable(result, problem, parts, units) {
@@ -839,8 +853,19 @@ function sheetFigure(group, n, parts, boards, units) {
       count > 1 ? h('span', { class: 'badge', text: `Same layout × ${count}` }) : null,
       h('span', { class: 'sheet-meta', text: `${board?.name ?? 'Board'} · ${fmt(sheet.width, units)} × ${fmt(sheet.height, units)} ${M.UNITS[units].label} · ${sheet.placements.length} pieces · ${(used * 100).toFixed(1)}% used` })),
     sheetSvg(sheet, parts, units, n),
+    sheetLegend(sheet, parts, units),
     narrow.matches && sheet.width > sheet.height ? h('p', { class: 'sheet-note', text: 'Shown upright to fit your screen. Pieces keep their real sizes.' }) : null,
     sheet.cuts?.length ? cutList(sheet.cuts, units, narrow.matches && sheet.width > sheet.height) : null);
+}
+
+function sheetLegend(sheet, parts, units) {
+  const counts = new Map();
+  for (const p of sheet.placements) counts.set(p.partId, (counts.get(p.partId) ?? 0) + 1);
+  return h('ul', { class: 'legend', 'aria-label': 'Pieces on this board' },
+    [...counts].map(([id, n]) => {
+      const part = parts.get(id);
+      return h('li', null, swatch(part), h('span', { text: `${part.name} ${fmt(part.width, units)} × ${fmt(part.height, units)}` }), h('span', { class: 'legend-count', text: `× ${n}` }));
+    }));
 }
 
 function textColor(hex) {
