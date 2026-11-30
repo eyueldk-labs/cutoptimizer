@@ -732,6 +732,7 @@ function revealResults() {
   if (rect.top < 0 || rect.top > window.innerHeight * 0.3) {
     els.results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
+  els.results.focus({ preventScroll: true });
 }
 
 function renderResults() {
@@ -888,7 +889,7 @@ function pieceLabel(p, part, units, base) {
   const cx = p.x + p.w / 2;
   const cy = p.y + p.h / 2;
   const min = base * 0.72;
-  for (const [lines, turned] of [[[part.name, dims], false], [[part.name, dims], true], [[dims], false], [[dims], true], [[part.code], false]]) {
+  for (const [lines, turned] of [[[part.name, dims], false], [[dims], false], [[part.name, dims], true], [[dims], true], [[part.code], false]]) {
     const size = turned ? labelFont(lines, p.h, p.w, base) : labelFont(lines, p.w, p.h, base);
     if (size < min) continue;
     const text = h('svg:text', {

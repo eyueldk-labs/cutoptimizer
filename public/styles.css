@@ -884,12 +884,9 @@ fieldset.setting {
   z-index: 5;
   display: grid;
   gap: 8px;
-  margin-inline: -12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 14px 14px 0 0;
-  background: var(--surface);
-  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .calc-stale {
@@ -1290,4 +1287,12 @@ fieldset.setting {
   input.swatch { width: 44px; height: 44px; }
   .segmented span { padding-block: 12px; }
   .footer a { display: inline-block; padding-block: 12px; }
+}
+
+.btn-add { min-height: 44px; }
+.check, .choice-list label { min-height: 44px; align-items: center; }
+
+@media (max-width: 640px) {
+  .chips[style*="--n:3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chips[style*="--n:3"] .stat:last-child { grid-column: 1 / -1; }
 }
