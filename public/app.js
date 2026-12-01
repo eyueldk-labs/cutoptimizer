@@ -19,7 +19,7 @@ const ICONS = {
 };
 
 const GOAL_HINT = {
-  list: 'Cut exactly these quantities on as few boards as possible. Leave How many empty to use any number of boards.',
+  list: 'Cut exactly these quantities on as few boards as possible. To use as many boards as needed, leave How many blank.',
   ratio: 'Fill your boards with as many full sets as fit, then extras that keep the mix.',
   minimum: 'Fill your boards. Cut at least these quantities, then as many extra pieces as fit.',
 };

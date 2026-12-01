@@ -382,6 +382,7 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
 .swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .rot-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); }
+.rot-btn[aria-pressed="false"] { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted); }
 
 .add-btn {
   justify-self: start;
@@ -490,7 +491,7 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
   text-decoration: none;
 }
 
-.peek-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peek-text { flex: 1; min-width: 0; line-height: 1.3; }
 .peek-go { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-strong); }
 .peek-go .icon { width: 16px; height: 16px; }
 
@@ -839,7 +840,8 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
 
   .btn, .btn-small { min-height: 44px; }
   .icon-btn { width: 44px; height: 44px; }
-  .segmented span { min-height: 38px; }
+  .segmented span { min-height: 44px; }
+  .segmented label { min-width: 44px; }
   .add-btn, .fill-chip, .cuts summary { min-height: 44px; }
   .cuts summary { display: flex; align-items: center; }
   .about a { display: inline-block; padding-block: 12px; }
