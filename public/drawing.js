@@ -37,6 +37,28 @@ export function describeResult(result, problem) {
 }
 
 export const WANTED_LABEL = { list: 'Wanted', ratio: 'Per set', minimum: 'At least' };
+export const GOAL_NAME = { list: 'Cut my list', ratio: 'Fill my boards, keep a ratio', minimum: 'Fill my boards, at least these' };
+
+export function boardsLine(problem) {
+  const units = problem.settings.units;
+  const u = UNITS[units].label;
+  return problem.boards.filter((b) => b.width > 0 && b.height > 0).map((b) => `${formatNumber(b.width, units)} × ${formatNumber(b.height, units)} ${u} (${b.quantity === null ? 'any number' : `${b.quantity} available`})`).join(', ');
+}
+
+// One row per placed piece, so a spreadsheet sorts, filters and pivots it without a second table in the way.
+export function placementTable(result, problem) {
+  const { units, parts } = describeResult(result, problem);
+  const u = UNITS[units].label;
+  const fmt = (v) => formatNumber(v, units);
+  const rows = [['Board', `Board width (${u})`, `Board height (${u})`, 'Piece', 'Name', `Width (${u})`, `Height (${u})`, 'Rotated', `X from left (${u})`, `Y from top (${u})`]];
+  result.sheets.forEach((sheet, i) => {
+    for (const p of sheet.placements) {
+      const part = parts.get(p.partId);
+      rows.push([String(i + 1), fmt(sheet.width), fmt(sheet.height), part.code, part.name, fmt(part.width), fmt(part.height), p.rotated ? 'yes' : 'no', fmt(p.x), fmt(p.y)]);
+    }
+  });
+  return rows;
+}
 
 export function goalKey(goal) {
   return goal.kind === 'list' ? 'list' : goal.rule;

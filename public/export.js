@@ -1,11 +1,10 @@
 import { UNITS, formatNumber } from './model.js';
-import { WANTED_LABEL, describeCut, describeResult, goalKey, sheetDrawing, textColor } from './drawing.js';
+import { GOAL_NAME, WANTED_LABEL, boardsLine, describeCut, describeResult, goalKey, placementTable, sheetDrawing, textColor } from './drawing.js';
 import { createPdf, textWidth } from './pdf.js';
 
 // Exports always use the light palette, whatever theme the page shows.
 const INK = { text: '#1c1d1f', muted: '#5d6166', rule: '#e2e0db', edge: '#8f8a80', waste: '#f1eee8', hatch: '#d4cfc4', outline: '#55524d', bad: '#b42318' };
 const FONT = 'Helvetica, Arial, sans-serif';
-const GOAL_NAME = { list: 'Cut my list', ratio: 'Fill my boards, keep a ratio', minimum: 'Fill my boards, at least these' };
 
 export function exportName(result, problem, ext, date = new Date()) {
   const units = problem.settings.units;
@@ -21,19 +20,8 @@ function csvCell(value) {
   return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-// One row per placed piece, so the file sorts, filters and pivots without a second table in the way.
 export function toCsv(result, problem) {
-  const { units, parts } = describeResult(result, problem);
-  const u = UNITS[units].label;
-  const fmt = (v) => formatNumber(v, units);
-  const rows = [['Board', `Board width (${u})`, `Board height (${u})`, 'Piece', 'Name', `Width (${u})`, `Height (${u})`, 'Rotated', `X from left (${u})`, `Y from top (${u})`]];
-  result.sheets.forEach((sheet, i) => {
-    for (const p of sheet.placements) {
-      const part = parts.get(p.partId);
-      rows.push([i + 1, fmt(sheet.width), fmt(sheet.height), part.code, part.name, fmt(part.width), fmt(part.height), p.rotated ? 'yes' : 'no', fmt(p.x), fmt(p.y)]);
-    }
-  });
-  return `﻿${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
+  return `\ufeff${placementTable(result, problem).map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -133,11 +121,6 @@ function wrap(text, width, size, bold) {
   return lines;
 }
 
-function boardsLine(problem) {
-  const units = problem.settings.units;
-  const u = UNITS[units].label;
-  return problem.boards.filter((b) => b.width > 0 && b.height > 0).map((b) => `${formatNumber(b.width, units)} × ${formatNumber(b.height, units)} ${u} (${b.quantity === null ? 'any number' : `${b.quantity} available`})`).join(', ');
-}
 
 export function toPdf(result, problem, { date = new Date() } = {}) {
   const info = describeResult(result, problem);
