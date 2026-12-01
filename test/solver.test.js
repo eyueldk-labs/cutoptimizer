@@ -6,7 +6,7 @@ const EPS = 1e-6;
 
 function reference(goal, settings = {}) {
   return {
-    boards: [{ id: 'sheet', label: 'MDF', width: 2440, height: 1220, quantity: 1 }],
+    boards: [{ id: 'sheet', label: 'Sheet', width: 2440, height: 1220, quantity: 1 }],
     parts: [
       { id: 'S', label: 'Small', width: 100, height: 150, quantity: 15, rotate: true, color: '#7fb3d5' },
       { id: 'M', label: 'Medium', width: 200, height: 300, quantity: 12, rotate: true, color: '#f5b97f' },

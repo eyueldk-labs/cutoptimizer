@@ -17,7 +17,7 @@ export const LIMITS = { boards: 12, parts: 100, quantity: 99999, boardQuantity: 
 
 export function exampleState() {
   return {
-    boards: [{ id: 'b1', label: 'MDF sheet', width: 2440, height: 1220, quantity: 1 }],
+    boards: [{ id: 'b1', label: '', width: 2440, height: 1220, quantity: 1 }],
     parts: [
       { id: 'p1', label: 'Small', width: 100, height: 150, quantity: 15, rotate: true, color: PALETTE[0] },
       { id: 'p2', label: 'Medium', width: 200, height: 300, quantity: 12, rotate: true, color: PALETTE[1] },

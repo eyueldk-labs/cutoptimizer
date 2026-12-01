@@ -1,6 +1,6 @@
 # Cut Optimizer
 
-Cut Optimizer is a free cut-list optimizer for sheet goods such as MDF and plywood. It runs in the browser, with no build step and no server code. Use it at https://cut.pages.et.
+Cut Optimizer is a free cut-list optimizer for any sheet material: plywood, MDF, particle board, melamine, acrylic, glass, sheet metal, and anything else that comes in boards. It runs in the browser, with no build step and no server code. Use it at https://cut.pages.et.
 
 It answers two questions:
 

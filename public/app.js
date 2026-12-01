@@ -243,7 +243,7 @@ function rotateButton(p, name) {
 function setRotateButton(btn, p, name) {
   btn.setAttribute('aria-pressed', String(p.rotate));
   btn.setAttribute('aria-label', `Allow rotating ${name}`);
-  btn.title = p.rotate ? 'Can rotate (MDF has no grain)' : 'Fixed: the width runs along the board width, for grain';
+  btn.title = p.rotate ? 'Can rotate. Turn off to keep a grain or pattern running one way.' : 'Fixed: the width runs along the board width, for grain or a pattern';
   btn.replaceChildren(icon(p.rotate ? 'rotate' : 'lock'));
 }
 
