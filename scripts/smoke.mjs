@@ -215,7 +215,7 @@ for (const [width, height, formats] of [[1280, 800, ['png', 'pdf', 'csv']], [390
   const { page, errors, context } = await openPage(width, height);
   await settle(page);
   for (const format of formats) {
-    const [download] = await Promise.all([page.waitForEvent('download'), page.click(`[data-action="export"][data-format="${format}"]`)]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-menu summary').then(() => page.click(`[data-action="export"][data-format="${format}"]`))]);
     const name = download.suggestedFilename();
     const bytes = await readFile(await download.path());
     check(new RegExp(`^cut-optimizer-2440x1220-\\d{4}-\\d{2}-\\d{2}\\.${format}$`).test(name), `${width}px ${format}: file is named ${name}`);
@@ -226,6 +226,18 @@ for (const [width, height, formats] of [[1280, 800, ['png', 'pdf', 'csv']], [390
       check(lines[0].includes('Width (mm)') && lines.length === 41, `csv: a header with units and one row per placed piece (${lines.length - 1} rows)`);
     }
   }
+  check(!(await page.evaluate(() => document.getElementById('export-menu').open)), `${width}px: the export menu closes after a choice`);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+  await page.evaluate(() => { document.getElementById('action-status').textContent = ''; });
+  await page.click('[data-action="copy-image"]');
+  await page.waitForFunction(() => document.getElementById('action-status').textContent !== '');
+  const copied = await page.evaluate(async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      return items.some((i) => i.types.includes('image/png'));
+    } catch { return false; }
+  });
+  check(copied && (await page.textContent('#action-status')) === 'Image copied', `${width}px: Copy image puts a PNG on the clipboard`);
   check(errors.length === 0, `${width}px exports: no console errors ${errors.join(' | ')}`);
   await context.close();
 }

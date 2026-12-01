@@ -38,6 +38,7 @@ const els = {
   status: $('#run-status'),
   actions: $('#result-actions'),
   actionStatus: $('#action-status'),
+  exportMenu: $('#export-menu'),
   peek: $('#peek'),
   announcer: $('#announcer'),
   clear: document.querySelector('[data-action="clear"]'),
@@ -508,7 +509,11 @@ function onClick(event) {
       copyLink();
       return;
     case 'export':
+      els.exportMenu.open = false;
       exportResult(btn.dataset.format);
+      return;
+    case 'copy-image':
+      copyImage();
       return;
     default:
       return;
@@ -663,7 +668,8 @@ function renderStatus() {
   const stale = status.kind !== 'idle';
   els.body.querySelector('.result')?.classList.toggle('is-stale', stale);
   els.actions.hidden = !shown;
-  for (const b of els.actions.querySelectorAll('[data-action="export"]')) b.disabled = stale;
+  for (const b of els.actions.querySelectorAll('[data-action="export"], [data-action="copy-image"]')) b.disabled = stale;
+  if (stale) els.exportMenu.open = false;
   renderPeek();
 }
 
@@ -817,6 +823,20 @@ async function copyLink() {
   }
 }
 
+async function copyImage() {
+  if (!shown || status.kind !== 'idle') return;
+  const { result, problem } = shown;
+  const png = import('./export.js').then((ex) => ex.toPng(result, problem));
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error('unsupported');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    say('Image copied');
+  } catch {
+    await exportResult('png');
+    say('Copying images is not supported here, so the image was saved instead');
+  }
+}
+
 const EXPORT_TYPE = { csv: 'text/csv;charset=utf-8', pdf: 'application/pdf' };
 
 async function exportResult(format) {
@@ -840,7 +860,18 @@ async function exportResult(format) {
   }
 }
 
+function closeMenuOutside(event) {
+  if (els.exportMenu.open && !els.exportMenu.contains(event.target)) els.exportMenu.open = false;
+}
+
 function bindEvents() {
+  document.addEventListener('click', closeMenuOutside);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && els.exportMenu.open) {
+      els.exportMenu.open = false;
+      els.exportMenu.querySelector('summary').focus();
+    }
+  });
   document.addEventListener('input', onInput);
   document.addEventListener('change', onChange);
   els.form.addEventListener('submit', (event) => {

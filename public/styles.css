@@ -558,9 +558,43 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
 .result-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .result-actions[hidden] { display: none; }
 
-.export { display: inline-flex; align-items: center; gap: 4px; }
-.export-title { display: inline-flex; align-items: center; gap: 4px; margin: 0 2px 0 8px; color: var(--muted); font-size: 13px; }
-.export-title .icon { width: 16px; height: 16px; }
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu .chevron { width: 14px; height: 14px; margin-left: 2px; transition: transform 0.15s; }
+.menu[open] .chevron { transform: rotate(180deg); }
+.menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.menu-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-list button:hover, .menu-list button:focus-visible { background: var(--accent-soft); }
+.menu-list button:disabled { opacity: 0.5; cursor: default; }
+.menu-hint { color: var(--muted); font-size: 12px; }
 
 .action-status {
   position: absolute;
@@ -856,14 +890,6 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
 
 @media (max-width: 479px) {
   .part-table .col-size { display: none; }
-  .export-title { margin-left: 2px; }
-  #export-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
   .appbar-tools { width: 100%; justify-content: space-between; }
   .appbar-tools .units { margin-right: auto; }
 }
@@ -871,4 +897,8 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .spinner { animation-duration: 2.4s; }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .menu-list button { min-height: 44px; }
 }

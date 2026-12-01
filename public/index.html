@@ -83,12 +83,15 @@
         <div id="run-status" class="run-status" role="status"></div>
         <div id="result-actions" class="result-actions" hidden>
           <button type="button" class="btn btn-small" data-action="copy-link"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Share link</button>
-          <div class="export" role="group" aria-labelledby="export-title">
-            <span class="export-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="export-title">Export</span></span>
-            <button type="button" class="btn btn-small" data-action="export" data-format="png">Image</button>
-            <button type="button" class="btn btn-small" data-action="export" data-format="pdf">PDF</button>
-            <button type="button" class="btn btn-small" data-action="export" data-format="csv">CSV</button>
-          </div>
+          <button type="button" class="btn btn-small" data-action="copy-image"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Copy image</button>
+          <details class="menu" id="export-menu">
+            <summary class="btn btn-small"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="menu-list" role="menu">
+              <button type="button" role="menuitem" data-action="export" data-format="png">Image <span class="menu-hint">PNG</span></button>
+              <button type="button" role="menuitem" data-action="export" data-format="pdf">Cut sheet <span class="menu-hint">PDF</span></button>
+              <button type="button" role="menuitem" data-action="export" data-format="csv">Spreadsheet <span class="menu-hint">CSV</span></button>
+            </div>
+          </details>
           <span class="action-status" id="action-status" role="status"></span>
         </div>
       </div>
