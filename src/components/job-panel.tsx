@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils';
 
 const GOAL_HINT: Record<GoalChoice, string> = {
   list: 'Cut exactly these quantities on as few boards as possible. To use as many boards as needed, leave How many blank.',
-  ratio: 'Fill your boards with your mix of pieces, repeated as many times as it fits, then extras that keep the mix.',
+  ratio: 'Fill your boards with as many complete sets as fit, then extras that keep the same mix.',
   minimum: 'Fill your boards. Cut at least these quantities, then as many extra pieces as fit.',
 };
 
@@ -266,7 +266,7 @@ function Fillers({ job }: { job: Job }) {
 
 const QTY_HELP: Record<GoalChoice, string> = {
   list: 'How many of this piece you need.',
-  ratio: 'Your mix of pieces. With 2 and 1, you get two of this for every one of that. The whole mix is repeated as many times as it fits, then extra pieces are added in the same proportions.',
+  ratio: 'How many of this piece go in one set. A set is one of each quantity in this column, for example 2 shelves + 1 side. As many complete sets as fit are cut, then extra pieces in the same proportions.',
   minimum: 'The least you need of this piece. Once these all fit, extra pieces fill the leftover space.',
 };
 

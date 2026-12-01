@@ -5,7 +5,7 @@ Cut Optimizer is a free cut-list optimizer for any sheet material: plywood, MDF,
 It answers two questions:
 
 - **Cut my list.** Cut exactly these quantities on the fewest boards.
-- **Fill my boards.** With the boards you have, fit as many pieces as possible. Either keep a ratio between the pieces (your mix repeated as many times as it fits, then extras close to the mix), or cut at least a minimum of each and fill the rest with the pieces you allow.
+- **Fill my boards.** With the boards you have, fit as many pieces as possible. Either keep a ratio between the pieces (as many complete sets as fit, then extras close to the mix), or cut at least a minimum of each and fill the rest with the pieces you allow.
 
 Saw mode keeps every cut straight through, edge to edge, and lists the cut order. CNC mode allows any layout. The solver accounts for blade kerf and edge trim.
 

@@ -36,7 +36,7 @@ export function describeResult(result, problem) {
   return { units, parts, groups, rows: partRows(result, problem, parts), stats: stats(result, problem) };
 }
 
-export const WANTED_LABEL = { list: 'Wanted', ratio: 'In the mix', minimum: 'At least' };
+export const WANTED_LABEL = { list: 'Wanted', ratio: 'Per set', minimum: 'At least' };
 export const GOAL_NAME = { list: 'Cut my list', ratio: 'Fill my boards, keep a ratio', minimum: 'Fill my boards, at least these' };
 
 export function boardsLine(problem) {
@@ -86,7 +86,7 @@ function stats(result, problem) {
   const available = problem.boards.reduce((a, b) => a + (b.quantity ?? 0), 0);
   const area = UNITS[problem.settings.units].area;
   const list = [['Boards used', finite ? `${result.sheets.length} of ${available}` : String(result.sheets.length)]];
-  if (result.sets !== undefined) list.push(['Times the mix fits', String(result.sets)]);
+  if (result.sets !== undefined) list.push(['Complete sets', String(result.sets)]);
   list.push(['Pieces', String(placed)], ['Material used', `${(result.efficiency * 100).toFixed(1)}%`], ['Offcuts', `${(result.wasteArea * area.perUnit2).toFixed(2)} ${area.label}`]);
   return list;
 }

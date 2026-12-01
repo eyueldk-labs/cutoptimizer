@@ -490,8 +490,27 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   await goalRadio(page, 'Fill by ratio').click();
   await settle(page);
   const verdict = (await readResult(page)).message;
-  check(/Your mix \(15 Small \+ 12 Medium \+ 12 Large\) fits once/.test(verdict), `${width}px: the ratio verdict names the mix (${verdict})`);
+  check(/1 complete set of 15 Small \+ 12 Medium \+ 12 Large fits/.test(verdict), `${width}px: the ratio verdict says what a set is (${verdict})`);
   check(errors.length === 0, `${width}px theme and info: no console errors ${errors.join(' | ')}`);
+  await context.close();
+}
+
+for (const [width, height] of [[1280, 800], [960, 600]]) {
+  const { page, errors, context } = await openPage(width, height);
+  await page.evaluate(() => {
+    const parts = Array.from({ length: 14 }, (_, i) => ({ id: `p${i + 1}`, label: `Part ${i + 1}`, width: 100 + i * 30, height: 80 + i * 20, quantity: 3, rotate: true, color: '#7fb3d5' }));
+    localStorage.setItem('cutoptimizer:v1', JSON.stringify({ boards: [{ id: 'b1', width: 2440, height: 1220, quantity: null }], parts, settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'guillotine' }, goal: { kind: 'list' } }));
+  });
+  await page.reload();
+  await settle(page);
+  const sizes = await page.evaluate(() => ({ doc: document.documentElement.scrollHeight, panel: document.querySelector('.panel').scrollHeight - document.querySelector('.panel').clientHeight }));
+  check(sizes.doc <= height && sizes.panel > 0, `${width}x${height}: a long job scrolls inside the panel, not the page (page ${sizes.doc}px, panel overflow ${sizes.panel}px)`);
+  await page.mouse.move(width * 0.2, height * 0.6);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => ({ page: scrollY, panel: document.querySelector('.panel').scrollTop, result: document.querySelector('.result-pane').scrollTop }));
+  check(after.page === 0 && after.panel > 0 && after.result === 0, `${width}x${height}: the wheel scrolls only the pane under the pointer`);
+  check(errors.length === 0, `${width}px long job: no console errors ${errors.join(' | ')}`);
   await context.close();
 }
 

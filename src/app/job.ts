@@ -83,5 +83,5 @@ export function blockingIssue(job: Job): string | null {
 
 export function ratioHint(job: Job) {
   const named = job.parts.filter((p) => (p.quantity ?? 0) > 0).slice(0, 4).map((p) => `${p.quantity} ${pieceName(job, p)}`);
-  return named.length > 1 ? ` Your mix is ${named.join(' + ')}${job.parts.length > 4 ? ' + …' : ''}.` : '';
+  return named.length > 1 ? ` One set is ${named.join(' + ')}${job.parts.length > 4 ? ' + …' : ''}.` : '';
 }

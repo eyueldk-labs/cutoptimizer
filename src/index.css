@@ -186,6 +186,9 @@
 /* Board and piece rows: two lines on a narrow panel, one line once the panel has room. */
 .panel { container: panel / inline-size; }
 
+/* Each pane is the positioning parent for anything inside it (screen-reader labels included), so nothing escapes its scrolling. */
+.panel, .result-pane { position: relative; }
+
 .row-head { display: none; }
 
 .row {
