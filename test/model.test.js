@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { convertUnits, decodeShare, encodeShare, exampleState, quantityLabel, sanitizeState } from '../public/model.js';
+import { convertUnits, decodeShare, encodeShare, exampleState, quantityLabel, sanitizeState, toSolverInput } from '../public/model.js';
 
 test('a share link restores the same boards, pieces, settings, and goal', () => {
   const state = exampleState();
@@ -32,8 +32,19 @@ test('sanitizing rejects bad numbers and keeps labels as plain text', () => {
   assert.equal(state.parts[0].quantity, 0);
   assert.match(state.parts[0].color, /^#[0-9a-f]{6}$/);
   assert.notEqual(state.parts[1].id, state.parts[0].id);
-  assert.deepEqual(state.settings, { units: 'mm', kerf: 0, edgeTrim: 0, cutStyle: 'guillotine', effort: 'fast' });
+  assert.deepEqual(state.settings, { units: 'mm', kerf: 0, edgeTrim: 0, cutStyle: 'guillotine' });
   assert.deepEqual(state.goal, { kind: 'maximize', rule: 'minimum', fillers: ['p1'] });
+});
+
+test('old saved or shared states with a search effort still load, without it', () => {
+  const old = { ...exampleState(), settings: { ...exampleState().settings, effort: 'thorough' } };
+  assert.deepEqual(decodeShare(`#${encodeShare(old)}`), exampleState());
+});
+
+test('the solver is always asked for the thorough search', () => {
+  const problem = toSolverInput(exampleState());
+  assert.equal(problem.settings.effort, 'thorough');
+  assert.equal(exampleState().settings.effort, undefined);
 });
 
 test('fill goals never keep an unlimited board', () => {

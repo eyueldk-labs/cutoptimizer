@@ -365,7 +365,7 @@ function renderSettingsSummary() {
   const s = state.settings;
   const bits = [UNIT_NAMES[s.units], `${fmt(s.kerf ?? 0)} ${unitLabel()} kerf`];
   if (s.edgeTrim > 0) bits.push(`${fmt(s.edgeTrim)} ${unitLabel()} trim`);
-  bits.push(s.cutStyle === 'free' ? 'CNC' : 'Saw', s.effort === 'thorough' ? 'Thorough' : 'Fast');
+  bits.push(s.cutStyle === 'free' ? 'CNC' : 'Saw');
   els.summary.textContent = bits.join(' · ');
 }
 
@@ -641,7 +641,7 @@ function calculate() {
   }
   els.calcError.textContent = '';
   stopWorker();
-  const problem = structuredClone(M.toProblem(state));
+  const problem = M.toSolverInput(state);
   const id = ++runSeq;
   run = { id, worker: null, timer: setTimeout(showRunning, 150) };
   syncCalcButton();
@@ -783,7 +783,7 @@ function banner(result, parts) {
   const tone = { ok: 'ok', partial: 'warn', infeasible: 'bad' }[result.status];
   return h('div', { class: `banner banner-${tone}` },
     h('p', { class: 'banner-message' }, icon(result.status === 'ok' ? 'check' : 'alert'), h('span', { class: 'sr-only', text: `${STATUS_LABEL[result.status]}: ` }), h('span', { text: result.message })),
-    result.stoppedEarly ? h('p', { class: 'banner-note', text: 'The search hit its time limit. Try Thorough in More settings for a better layout.' }) : null);
+    result.stoppedEarly ? h('p', { class: 'banner-note', text: 'The search hit its time limit, so a better layout may exist.' }) : null);
 }
 
 function summary(result, problem) {

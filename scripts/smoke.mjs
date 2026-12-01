@@ -177,7 +177,7 @@ for (const [width, height] of [[1280, 900], [390, 844]]) {
     localStorage.setItem('cutoptimizer:v1', JSON.stringify({
       boards: [{ id: 'b1', label: 'Sheet', width: 2440, height: 1220, quantity: 3 }],
       parts,
-      settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'free', effort: 'thorough' },
+      settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'free' },
       goal: { kind: 'maximize', rule: 'minimum', fillers: parts.map((p) => p.id) },
     }));
   });

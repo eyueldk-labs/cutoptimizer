@@ -23,7 +23,7 @@ export function exampleState() {
       { id: 'p2', label: 'Medium', width: 200, height: 300, quantity: 12, rotate: true, color: PALETTE[1] },
       { id: 'p3', label: 'Large', width: 400, height: 400, quantity: 12, rotate: true, color: PALETTE[2] },
     ],
-    settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'guillotine', effort: 'fast' },
+    settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'guillotine' },
     goal: { kind: 'maximize', rule: 'minimum', fillers: ['p1', 'p2', 'p3'] },
   };
 }
@@ -92,6 +92,13 @@ export function quantityLabel(goal) {
 export function toProblem(state) {
   const { boards, parts, settings, goal } = state;
   return { boards, parts, settings, goal };
+}
+
+// The page always asks the solver for its thorough search; the progress bar and Cancel cover long runs.
+export function toSolverInput(state) {
+  const problem = structuredClone(toProblem(state));
+  problem.settings.effort = 'thorough';
+  return problem;
 }
 
 const ID = /^[A-Za-z0-9_-]{1,24}$/;
@@ -164,7 +171,6 @@ export function sanitizeState(raw) {
       kerf: measure(settings.kerf, 100),
       edgeTrim: measure(settings.edgeTrim, 1000),
       cutStyle: settings.cutStyle === 'free' ? 'free' : 'guillotine',
-      effort: settings.effort === 'thorough' ? 'thorough' : 'fast',
     },
     goal,
   };
