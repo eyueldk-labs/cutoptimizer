@@ -844,7 +844,6 @@ select { appearance: none; padding-right: 28px; cursor: pointer; text-overflow: 
   .segmented label { min-width: 44px; }
   .add-btn, .fill-chip, .cuts summary { min-height: 44px; }
   .cuts summary { display: flex; align-items: center; }
-  .about a { display: inline-block; padding-block: 12px; }
 }
 
 @container panel (min-width: 420px) {
