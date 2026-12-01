@@ -3,7 +3,7 @@ import { GOAL_NAME, WANTED_LABEL, boardsLine, describeCut, describeResult, goalK
 import { createPdf, textWidth } from './pdf.js';
 
 // Exports always use the light palette, whatever theme the page shows.
-const INK = { text: '#1c1d1f', muted: '#5d6166', rule: '#e2e0db', edge: '#8f8a80', waste: '#f1eee8', hatch: '#d4cfc4', outline: '#55524d', bad: '#b42318' };
+const INK = { text: '#1c1d1f', muted: '#5d6166', rule: '#e2e0db', edge: '#8f8a80', waste: '#e7e1d4', hatch: '#a89f8d', outline: '#55524d', bad: '#b42318' };
 const FONT = 'Helvetica, Arial, sans-serif';
 
 export function exportName(result, problem, ext, date = new Date()) {
@@ -51,7 +51,10 @@ function boardSvg(d, n, x, y, width) {
 }
 
 function legendItems(legend, units) {
-  return legend.map(({ part, count }) => ({ part, text: `${part.name}  ${formatNumber(part.width, units)} × ${formatNumber(part.height, units)}  × ${count}` }));
+  return [
+    ...legend.map(({ part, count }) => ({ part, text: `${part.name}  ${formatNumber(part.width, units)} × ${formatNumber(part.height, units)}  × ${count}` })),
+    { part: { code: '', color: INK.waste }, text: 'Offcut' },
+  ];
 }
 
 // Every board in one image, stacked: one download is easier to keep and share than a file per board.

@@ -37,8 +37,8 @@
   --ring: #0f766e;
   --track: #e2e0db;
   --sheet-edge: #8f8a80;
-  --waste-bg: #f1eee8;
-  --waste-line: #d4cfc4;
+  --waste-bg: #e7e1d4;
+  --waste-line: #a89f8d;
   --piece-edge: rgb(0 0 0 / 0.45);
   --cut-active: #c2410c;
   --bar-shadow: 0 -6px 16px rgb(28 29 31 / 0.08);
@@ -72,8 +72,8 @@
     --ring: #45c4b4;
     --track: #2f3438;
     --sheet-edge: #8b8f93;
-    --waste-bg: #24282b;
-    --waste-line: #3b4146;
+    --waste-bg: #4b4f53;
+    --waste-line: #80868b;
     --piece-edge: rgb(0 0 0 / 0.6);
     --cut-active: #fb923c;
     --bar-shadow: 0 -6px 16px rgb(0 0 0 / 0.4);
@@ -310,4 +310,13 @@
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .spinner { animation-duration: 2.4s; }
+}
+
+.offcut-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--sheet-edge);
+  background: repeating-linear-gradient(45deg, var(--waste-bg) 0 3px, var(--waste-line) 3px 4px);
 }
