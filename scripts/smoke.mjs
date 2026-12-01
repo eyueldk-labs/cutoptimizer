@@ -426,6 +426,75 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   await context.close();
 }
 
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  const { page, errors, context } = await openPage(width, height);
+  await page.evaluate(() => {
+    localStorage.setItem('cutoptimizer:v1', JSON.stringify({
+      boards: [{ id: 'b1', width: 2440, height: 1220, quantity: null }, { id: 'b2', width: 1220, height: 610, quantity: null }],
+      parts: [
+        { id: 'p1', label: 'Shelf', width: 800, height: 300, quantity: 14, rotate: true, color: '#7fb3d5' },
+        { id: 'p2', label: 'Side', width: 900, height: 450, quantity: 7, rotate: true, color: '#f5b97f' },
+        { id: 'p3', label: 'Back', width: 1150, height: 580, quantity: 1, rotate: true, color: '#9ed6a5' },
+      ],
+      settings: { units: 'mm', kerf: 3, edgeTrim: 0, cutStyle: 'guillotine' },
+      goal: { kind: 'list' },
+    }));
+  });
+  await page.reload();
+  await settle(page);
+  const pager = page.getByRole('navigation', { name: 'Boards' });
+  const pages = await pager.getByRole('button').count() - 2;
+  check(await pager.count() === 1 && pages >= 2, `${width}px: several boards get a pager (${pages} pages)`);
+  check(await page.locator('figure.sheet').count() === 1, `${width}px: the pager shows one board at a time`);
+  const title = () => page.locator('figure.sheet figcaption').first().textContent();
+  const first = await title();
+  check(await pager.getByRole('button', { name: 'Previous board' }).isDisabled(), `${width}px: Previous is disabled on the first board`);
+  await pager.getByRole('button', { name: 'Next board' }).click();
+  const second = await title();
+  check(second !== first && await pager.locator('[aria-current="page"]').textContent() !== '1', `${width}px: Next shows the next board`);
+  await pager.getByRole('button', { name: 'Previous board' }).focus();
+  await page.keyboard.press('ArrowLeft');
+  check(await title() === first, `${width}px: the left arrow key goes back a board`);
+  await pager.locator('button[aria-current], button').nth(pages).click();
+  check(await pager.getByRole('button', { name: 'Next board' }).isDisabled(), `${width}px: Next is disabled on the last board`);
+  if (width === 1280) check(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), '1280px: several boards still fit one screen');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: the pager causes no horizontal scroll`);
+  await page.screenshot({ path: join(shots, `${width < 500 ? 'phone' : 'desktop'}${width}-light-pager.png`) });
+  check(errors.length === 0, `${width}px pager: no console errors ${errors.join(' | ')}`);
+  await context.close();
+}
+
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  const { page, errors, context } = await openPage(width, height);
+  await settle(page);
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await bg();
+  await page.getByRole('button', { name: /^Theme/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  const dark = await bg();
+  check(dark !== light, `${width}px: choosing Dark switches the theme`);
+  await page.reload();
+  await settle(page);
+  check(await bg() === dark, `${width}px: the theme choice survives a reload`);
+  await page.getByRole('button', { name: /^Theme/ }).click();
+  await page.getByRole('menuitemradio', { name: 'System' }).click();
+  check(await bg() === light && await page.evaluate(() => !document.documentElement.dataset.theme), `${width}px: System follows the device again`);
+  for (const term of ['Boards', 'Pieces', 'Blade kerf', 'Edge trim', 'Cut style']) {
+    const tip = page.getByRole('button', { name: `About ${term}` });
+    await tip.click();
+    const shown = await page.getByRole('dialog').first().isVisible().catch(() => false);
+    const box = await tip.boundingBox();
+    check(shown && (width > 500 || (box.width >= 44 && box.height >= 44)), `${width}px: the ${term} info opens with a click or tap`);
+    await page.keyboard.press('Escape');
+  }
+  await goalRadio(page, 'Fill by ratio').click();
+  await settle(page);
+  const verdict = (await readResult(page)).message;
+  check(/Your mix \(15 Small \+ 12 Medium \+ 12 Large\) fits once/.test(verdict), `${width}px: the ratio verdict names the mix (${verdict})`);
+  check(errors.length === 0, `${width}px theme and info: no console errors ${errors.join(' | ')}`);
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures.length ? `\n${failures.length} check(s) failed` : '\nAll checks passed');

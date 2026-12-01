@@ -1,4 +1,5 @@
 import { announce, focusLater } from '@/app/announce';
+import { ThemeMenu } from '@/components/theme-menu';
 import { actions, useApp } from '@/app/store';
 import { JobPanel } from '@/components/job-panel';
 import { ResultPane } from '@/components/result-pane';
@@ -62,6 +63,7 @@ function AppBar() {
             Clear
           </Button>
         )}
+        <ThemeMenu />
       </div>
     </header>
   );

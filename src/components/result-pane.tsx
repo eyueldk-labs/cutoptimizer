@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, Download, FileText, Image, Link, Table2 } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, FileText, Image, Link, Table2 } from 'lucide-react';
 import { announce, focusLater } from '@/app/announce';
 import { copyCutList, copyImage, copyShareLink, copyTable, exportResult, prepareImage } from '@/app/clipboard';
 import { type Shown, actions, isStale, store, useApp } from '@/app/store';
@@ -300,10 +300,54 @@ function PartTable({ shown }: { shown: Shown }) {
   );
 }
 
+function BoardPager({ groups, page, onPage }: { groups: SheetGroup[]; page: number; onPage: (n: number) => void }) {
+  const last = groups.length - 1;
+  const go = (n: number) => onPage(Math.max(0, Math.min(last, n)));
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') go(page - 1);
+    else if (e.key === 'ArrowRight') go(page + 1);
+    else return;
+    e.preventDefault();
+  };
+  const label = (g: SheetGroup) => (g.count > 1 ? `${g.index + 1}–${g.index + g.count}` : String(g.index + 1));
+  return (
+    <nav className="pager flex flex-wrap items-center gap-1.5" aria-label="Boards" onKeyDown={onKeyDown}>
+      <Button variant="outline" size="icon-sm" aria-label="Previous board" disabled={page === 0} onClick={() => go(page - 1)}>
+        <ChevronLeft aria-hidden="true" />
+      </Button>
+      <div className="flex flex-wrap gap-1">
+        {groups.map((g, n) => (
+          <Button
+            key={g.index}
+            variant={n === page ? 'default' : 'ghost'}
+            size="sm"
+            className="min-w-8 tabular-nums touch:h-11 touch:min-w-11"
+            aria-current={n === page ? 'page' : undefined}
+            aria-label={g.count > 1 ? `Boards ${label(g)}, same layout` : `Board ${label(g)}`}
+            onClick={() => go(n)}
+          >
+            {label(g)}
+          </Button>
+        ))}
+      </div>
+      <Button variant="outline" size="icon-sm" aria-label="Next board" disabled={page === last} onClick={() => go(page + 1)}>
+        <ChevronRight aria-hidden="true" />
+      </Button>
+      <span className="ml-1 text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
+        {groups[page].count > 1 ? `Boards ${label(groups[page])}` : `Board ${label(groups[page])}`} of {groups[groups.length - 1].index + groups[groups.length - 1].count}
+      </span>
+    </nav>
+  );
+}
+
 function ResultView({ shown, stale }: { shown: Shown; stale: boolean }) {
   const { result, desc } = shown;
   const upright = useMediaQuery('(max-width: 640px)');
   const tone = TONE[result.status];
+  const [page, setPage] = useState(0);
+  const pages = desc.groups.length;
+  const current = Math.min(page, pages - 1);
+  const group = desc.groups[current];
   return (
     <div className={cn('result', stale && 'is-stale')}>
       <div className={cn('verdict grid grid-cols-[22px_minmax(0,1fr)] items-start gap-x-2 text-base leading-[1.35] font-[650]')} data-tone={tone}>
@@ -322,10 +366,9 @@ function ResultView({ shown, stale }: { shown: Shown; stale: boolean }) {
           </div>
         ))}
       </dl>
-      <div className={cn('sheets mt-4', desc.groups.length === 1 && 'single')}>
-        {desc.groups.map((g, n) => (
-          <SheetFigure key={`${g.index}-${upright}`} group={g} n={n} units={desc.units} partial={result.status !== 'ok'} upright={upright} parts={desc.parts} />
-        ))}
+      <div className="sheets single mt-4">
+        {pages > 1 && <BoardPager groups={desc.groups} page={current} onPage={setPage} />}
+        <SheetFigure key={`${group.index}-${upright}`} group={group} n={current} units={desc.units} partial={result.status !== 'ok'} upright={upright} parts={desc.parts} />
       </div>
       <PartTable shown={shown} />
     </div>

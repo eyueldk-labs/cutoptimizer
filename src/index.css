@@ -2,6 +2,17 @@
 @import "tw-animate-css";
 
 /* Phones and touch screens get 44px targets and 16px input text. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+}
+
 @custom-variant touch {
   @media (max-width: 640px), (pointer: coarse) {
     @slot;
@@ -45,7 +56,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #121416;
     --foreground: #e9e7e4;
     --card: #1a1d20;
@@ -79,6 +90,43 @@
     --bar-shadow: 0 -6px 16px rgb(0 0 0 / 0.4);
   }
 }
+
+:root[data-theme="dark"] {
+  --background: #121416;
+  --foreground: #e9e7e4;
+  --card: #1a1d20;
+  --card-foreground: #e9e7e4;
+  --popover: #1f2326;
+  --popover-foreground: #e9e7e4;
+  --field: #15181a;
+  --primary: #45c4b4;
+  --primary-foreground: #0c1513;
+  --primary-strong: #7fdcd0;
+  --secondary: #262b2f;
+  --secondary-foreground: #e9e7e4;
+  --muted: #262b2f;
+  --muted-foreground: #a4a8ac;
+  --subtle-foreground: #d3d1cd;
+  --accent: #163330;
+  --accent-foreground: #7fdcd0;
+  --destructive: #ff8d84;
+  --ok: #8fdcaf;
+  --warn: #f3cd7c;
+  --warn-bg: #2b2313;
+  --border: #2d3236;
+  --input: #4a5056;
+  --ring: #45c4b4;
+  --track: #2f3438;
+  --sheet-edge: #8b8f93;
+  --waste-bg: #4b4f53;
+  --waste-line: #80868b;
+  --piece-edge: rgb(0 0 0 / 0.6);
+  --cut-active: #fb923c;
+  --bar-shadow: 0 -6px 16px rgb(0 0 0 / 0.4);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --breakpoint-desk: 60rem;
@@ -177,11 +225,13 @@
 
 .rows .num-input { height: 48px; padding-top: 15px; }
 .rows .num:has(.unit) .num-input { padding-right: 30px; }
+.num:has(.num-label) .unit { top: auto; bottom: 8px; transform: none; }
 
 .unit {
   position: absolute;
   right: 8px;
-  bottom: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   color: var(--muted-foreground);
   font-size: 12px;
   pointer-events: none;
@@ -300,6 +350,7 @@
   .result > *,
   .sheets.single .sheet > * { flex-shrink: 0; }
 
+  .sheets.single > .pager { flex-shrink: 0; margin-top: 16px; }
   .sheets.single .sheet > figcaption { margin-top: 16px; }
   .sheets.single .sheet > .sheet-canvas { flex: 0 1 auto; min-height: 220px; }
   .result.is-stale .sheets.single .sheet > * { opacity: 0.45; }

@@ -88,7 +88,7 @@ test('reference case, at least these then fill: minimums met and at least 40 pie
   assertValidLayout(problem, result);
 });
 
-test('reference case, keep a ratio: at least one complete set', () => {
+test('reference case, keep a ratio: the mix fits at least once', () => {
   const problem = reference({ kind: 'maximize', rule: 'ratio' });
   const result = solve(problem);
   assert.equal(result.status, 'ok');

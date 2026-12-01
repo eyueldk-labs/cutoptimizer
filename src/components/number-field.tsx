@@ -63,7 +63,7 @@ export function NumberField({ id, label, value, read, onValue, integer = false, 
         }}
       />
       {unit && (
-        <span className={cn('unit', layout === 'inline' && 'top-1/2 bottom-auto -translate-y-1/2')} aria-hidden="true">
+        <span className="unit" aria-hidden="true">
           {unit}
         </span>
       )}

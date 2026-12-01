@@ -5,6 +5,7 @@ import { type Issue, isMinimum, pieceName, ratioHint, rowIssues, unitLabel } fro
 import { DELAY, type GoalChoice, actions, goalChoice, useApp } from '@/app/store';
 import { ColorPicker } from '@/components/color-picker';
 import { IconButton } from '@/components/icon-button';
+import { InfoTip, Terms } from '@/components/info-tip';
 import { NumberField, readMeasure, readSize, readWhole } from '@/components/number-field';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import { cn } from '@/lib/utils';
 
 const GOAL_HINT: Record<GoalChoice, string> = {
   list: 'Cut exactly these quantities on as few boards as possible. To use as many boards as needed, leave How many blank.',
-  ratio: 'Fill your boards with as many full sets as fit, then extras that keep the mix.',
+  ratio: 'Fill your boards with your mix of pieces, repeated as many times as it fits, then extras that keep the mix.',
   minimum: 'Fill your boards. Cut at least these quantities, then as many extra pieces as fit.',
 };
 
@@ -76,7 +77,19 @@ function Boards({ job }: { job: Job }) {
   const list = job.goal.kind === 'list';
   return (
     <section className="grid min-w-0 gap-2" aria-labelledby="boards-title">
-      <h2 id="boards-title" className="text-sm font-[650]">Boards</h2>
+      <div className="flex items-center gap-1">
+        <h2 id="boards-title" className="text-sm font-[650]">Boards</h2>
+        <InfoTip label="Boards">
+          <Terms
+            items={[
+              ['Board', 'The sheet you cut the pieces from: plywood, MDF, melamine, acrylic, sheet metal and so on.'],
+              ['Size', 'Pick a common sheet size, or type your own width and height.'],
+              ['How many', list ? 'How many of these boards you have. Leave it blank to use as many as needed.' : 'How many of these boards you have. The result fills them with as many pieces as fit.'],
+              ['Board size', 'Add another size if you have offcuts or a second kind of sheet. Larger boards are used first.'],
+            ]}
+          />
+        </InfoTip>
+      </div>
       <div className="rows grid gap-1.5">
         <ColumnHead cells={[['c-size', 'Size'], ['c-w', 'Width', u], ['c-h', 'Height', u], ['c-q', 'How many']]} />
         {job.boards.map((b, i) => {
@@ -141,7 +154,19 @@ function Pieces({ job }: { job: Job }) {
   const qtyLabel = M.quantityLabel(job.goal);
   return (
     <section className="grid min-w-0 gap-2" aria-labelledby="pieces-title">
-      <h2 id="pieces-title" className="text-sm font-[650]">Pieces</h2>
+      <div className="flex items-center gap-1">
+        <h2 id="pieces-title" className="text-sm font-[650]">Pieces</h2>
+        <InfoTip label="Pieces">
+          <Terms
+            items={[
+              ['Piece', 'A part you want to cut. Its letter and colour mark it on the diagram.'],
+              ['Width and height', 'The finished size of the piece. The blade width is added for you.'],
+              [qtyLabel, QTY_HELP[goalChoice(job)]],
+              ['Rotate', 'When on, a piece may be turned 90° to fit more on the board. Turn it off when wood grain or a pattern must run one way.'],
+            ]}
+          />
+        </InfoTip>
+      </div>
       <div className="rows grid gap-1.5">
         <ColumnHead cells={[['c-name', 'Piece'], ['c-w', 'Width', u], ['c-h', 'Height', u], ['c-q q-head', qtyLabel], ['c-rot', 'Rotate']]} />
         {job.parts.map((p, i) => {
@@ -239,22 +264,38 @@ function Fillers({ job }: { job: Job }) {
   );
 }
 
+const QTY_HELP: Record<GoalChoice, string> = {
+  list: 'How many of this piece you need.',
+  ratio: 'Your mix of pieces. With 2 and 1, you get two of this for every one of that. The whole mix is repeated as many times as it fits, then extra pieces are added in the same proportions.',
+  minimum: 'The least you need of this piece. Once these all fit, extra pieces fill the leftover space.',
+};
+
 function Cutting({ job }: { job: Job }) {
   const u = unitLabel(job);
   return (
     <section className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t pt-4" aria-label="Cutting">
       <div className="flex min-w-0 items-center gap-2">
         <Label htmlFor="kerf" className="text-[13px] font-semibold whitespace-nowrap text-subtle-foreground">Blade kerf</Label>
+        <InfoTip label="Blade kerf">The width of material each cut turns into dust. Most saw blades remove about 3 mm (1/8 in). Each piece gets this much room so the finished sizes stay exact.</InfoTip>
         <NumberField id="kerf" layout="inline" className="w-[78px]" label="Blade kerf" unit={u} value={job.settings.kerf} read={readMeasure} describedBy="kerf-hint" onValue={(v) => actions.setSetting('kerf', v ?? 0, DELAY.typing)} />
         <span className="sr-only" id="kerf-hint">The width of material each cut removes. A saw blade takes about 3 mm.</span>
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <Label htmlFor="edge-trim" className="text-[13px] font-semibold whitespace-nowrap text-subtle-foreground">Edge trim</Label>
+        <InfoTip label="Edge trim">How much to cut off every edge of the board first, for chipped or uneven factory edges. Use 0 if the edges are clean.</InfoTip>
         <NumberField id="edge-trim" layout="inline" className="w-[78px]" label="Edge trim" unit={u} value={job.settings.edgeTrim} read={readMeasure} describedBy="trim-hint" onValue={(v) => actions.setSetting('edgeTrim', v ?? 0, DELAY.typing)} />
         <span className="sr-only" id="trim-hint">Cut off each edge first, for chipped factory edges.</span>
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <span id="cut-style-title" className="text-[13px] font-semibold whitespace-nowrap text-subtle-foreground">Cut style</span>
+        <InfoTip label="Cut style">
+          <Terms
+            items={[
+              ['Saw', 'Every cut runs straight across from edge to edge, as on a table, track or panel saw. You also get the order to make the cuts in.'],
+              ['CNC', 'Pieces can sit anywhere, for a CNC router, laser or waterjet. Often fits more, but a saw cannot cut it.'],
+            ]}
+          />
+        </InfoTip>
         <Segmented
           aria-labelledby="cut-style-title"
           value={job.settings.cutStyle}

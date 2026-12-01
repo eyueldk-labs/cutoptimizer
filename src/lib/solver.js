@@ -176,7 +176,7 @@ function solveRatio(model, ctx) {
   ctx.phase = 'Checking one set';
   const one = fits(set, stock, model, ctx);
   if (!one) {
-    return partialOutcome(model, ctx, set, stock, "Not even one complete set fits on your boards.", 'partial');
+    return partialOutcome(model, ctx, set, stock, "Your full mix doesn't fit on your boards even once.", 'partial');
   }
   ctx.phase = 'Finding how many sets fit';
   const cap = Math.floor(stockAreaOf(model, stock) / areaOf(model, set) + EPS) - 1;
@@ -207,7 +207,9 @@ function solveRatio(model, ctx) {
     if (!added) break;
   }
   const extra = sum(cur) - sets * sum(set);
-  const setWord = sets === 1 ? '1 complete set fits' : `${sets} complete sets fit`;
+  const named = active.slice(0, 4).map((k) => `${set[k.idx]} ${k.part.label || `piece ${String.fromCharCode(65 + k.idx)}`}`);
+  const mix = `${named.join(' + ')}${active.length > 4 ? ' + …' : ''}`;
+  const setWord = `Your mix (${mix}) fits ${sets === 1 ? 'once' : `${sets} times`}`;
   const message = `${setWord}${extra ? `, plus ${plural(extra, 'extra piece')}` : ''}. ${plural(sum(cur), 'piece')} in total.`;
   return { packing: best, targets: set.map((q) => q * sets), sets, status: 'ok', message };
 }
