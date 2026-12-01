@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solve } from '../public/solver.js';
-import { exampleState, toSolverInput } from '../public/model.js';
-import { toCsv } from '../public/export.js';
-import { cutListText, toHtmlTable, toTsv } from '../public/copy.js';
+import { solve } from '../src/lib/solver.js';
+import { exampleState, toSolverInput } from '../src/lib/model.js';
+import { toCsv } from '../src/lib/export.js';
+import { cutListText, toHtmlTable, toTsv } from '../src/lib/copy.js';
 
 function job(edit = () => {}) {
   const state = exampleState();

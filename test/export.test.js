@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solve } from '../public/solver.js';
-import { exampleState, toSolverInput } from '../public/model.js';
-import { exportName, resultSvg, toCsv, toPdf } from '../public/export.js';
+import { solve } from '../src/lib/solver.js';
+import { exampleState, toSolverInput } from '../src/lib/model.js';
+import { exportName, resultSvg, toCsv, toPdf } from '../src/lib/export.js';
 
 function job(edit = () => {}) {
   const state = exampleState();

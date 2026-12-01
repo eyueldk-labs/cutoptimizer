@@ -7,7 +7,7 @@
         "rule": "low-contrast",
         "value": "*",
         "files": [
-          "public/index.html"
+          "src/index.css"
         ],
         "createdAt": "2026-11-30T21:39:15.854Z",
         "reason": "Claude: rendered contrast measured in Chromium, every text node >= 5.4:1 in light and dark; detector pairs dark-theme tokens with light surfaces"

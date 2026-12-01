@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearedState, convertUnits, decodeShare, encodeShare, exampleState, presetIndex, quantityLabel, sanitizeState, toSolverInput } from '../public/model.js';
+import { clearedState, convertUnits, decodeShare, encodeShare, exampleState, presetIndex, quantityLabel, sanitizeState, toSolverInput } from '../src/lib/model.js';
 
 test('a share link restores the same boards, pieces, settings, and goal', () => {
   const state = exampleState();

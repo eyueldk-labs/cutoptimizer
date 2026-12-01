@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solve } from '../public/solver.js';
+import { solve } from '../src/lib/solver.js';
 
 const EPS = 1e-6;
 
