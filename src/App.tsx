@@ -25,7 +25,7 @@ function AppBar() {
         <Logo />
         <h1 className="text-base font-bold tracking-[-0.01em] whitespace-nowrap">Cut Optimizer</h1>
       </div>
-      <div className="flex items-center gap-1 max-[479px]:w-full max-[479px]:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 max-[479px]:w-full max-[479px]:justify-between max-[399px]:gap-0 max-[399px]:[&>button]:px-2">
         <Segmented<Units>
           aria-label="Units"
           className="mr-1.5 max-[479px]:mr-auto"
