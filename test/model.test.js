@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { convertUnits, decodeShare, encodeShare, exampleState, quantityLabel, sanitizeState, toSolverInput } from '../public/model.js';
+import { clearedState, convertUnits, decodeShare, encodeShare, exampleState, presetIndex, quantityLabel, sanitizeState, toSolverInput } from '../public/model.js';
 
 test('a share link restores the same boards, pieces, settings, and goal', () => {
   const state = exampleState();
@@ -68,4 +68,20 @@ test('the quantity column is named after the goal', () => {
   assert.equal(quantityLabel({ kind: 'list' }), 'Quantity');
   assert.equal(quantityLabel({ kind: 'maximize', rule: 'ratio' }), 'Ratio');
   assert.equal(quantityLabel({ kind: 'maximize', rule: 'minimum', fillers: [] }), 'At least');
+});
+
+test('boards carry no name, and old named boards still load', () => {
+  const state = sanitizeState({ ...exampleState(), boards: [{ id: 'b1', label: 'MDF sheet', width: 2440, height: 1220, quantity: 2 }] });
+  assert.deepEqual(state.boards, [{ id: 'b1', width: 2440, height: 1220, quantity: 2 }]);
+});
+
+test('a board matches a common size either way round', () => {
+  assert.equal(presetIndex({ width: 2440, height: 1220 }, 'mm'), 0);
+  assert.equal(presetIndex({ width: 1220, height: 2440 }, 'mm'), 0);
+  assert.equal(presetIndex({ width: 96, height: 48 }, 'in'), presetIndex({ width: 2438, height: 1219 }, 'mm'));
+  assert.equal(presetIndex({ width: 2000, height: 1000 }, 'mm'), -1);
+});
+
+test('a cleared job uses as many boards as needed', () => {
+  assert.equal(clearedState(exampleState()).boards[0].quantity, null);
 });

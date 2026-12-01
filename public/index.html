@@ -11,120 +11,91 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#results">Skip to results</a>
-  <header class="masthead">
+  <a class="skip-link" href="#results">Skip to result</a>
+  <header class="appbar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"/><path d="M14 7v18M14 16h15"/></svg>
-      <div>
-        <h1>Cut Optimizer</h1>
-        <p class="tagline">Sheet cut-list optimizer</p>
-      </div>
+      <h1>Cut Optimizer</h1>
     </div>
-    <div class="masthead-actions">
-      <button type="button" class="btn btn-quiet" data-action="load-example">Load example</button>
+    <div class="appbar-tools">
+      <fieldset class="segmented units">
+        <legend class="sr-only">Units</legend>
+        <label><input type="radio" name="units" value="mm" data-scope="setting" data-field="units"><span>mm</span></label>
+        <label><input type="radio" name="units" value="cm" data-scope="setting" data-field="units"><span>cm</span></label>
+        <label><input type="radio" name="units" value="in" data-scope="setting" data-field="units"><span>in</span></label>
+      </fieldset>
+      <button type="button" class="btn btn-quiet" data-action="load-example">Example</button>
       <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
     </div>
   </header>
 
-  <main class="layout">
-    <form id="inputs" class="inputs" novalidate>
-      <section class="step" aria-labelledby="step-goal">
-        <header class="step-head">
-          <span class="step-num" aria-hidden="true">1</span>
-          <div>
-            <h2 id="step-goal">Goal</h2>
-            <p class="step-hint">What do you want to work out?</p>
-          </div>
-        </header>
-        <fieldset class="goal-cards">
+  <main class="app">
+    <form id="inputs" class="panel" novalidate aria-label="Job">
+      <section class="group" aria-label="Goal">
+        <fieldset class="segmented goal-switch">
           <legend class="sr-only">Goal</legend>
-          <label class="goal-card">
-            <input type="radio" name="goal" value="list">
-            <span class="goal-title">Cut my list</span>
-            <span class="goal-sub">Exactly these quantities, on the fewest boards.</span>
-          </label>
-          <label class="goal-card">
-            <input type="radio" name="goal" value="ratio">
-            <span class="goal-title">Fill my boards, keep a ratio</span>
-            <span class="goal-sub">As many full sets as fit (like 15&nbsp;:&nbsp;12&nbsp;:&nbsp;12), then extras that keep the mix.</span>
-          </label>
-          <label class="goal-card">
-            <input type="radio" name="goal" value="minimum">
-            <span class="goal-title">Fill my boards, at least these</span>
-            <span class="goal-sub">Cut at least these, then as many more pieces as fit.</span>
-          </label>
+          <label><input type="radio" name="goal" value="list"><span>Cut my list</span></label>
+          <label><input type="radio" name="goal" value="ratio"><span>Fill by ratio</span></label>
+          <label><input type="radio" name="goal" value="minimum"><span>Fill at least</span></label>
         </fieldset>
-
-
+        <p class="goal-hint" id="goal-hint"></p>
       </section>
 
-      <section class="step" aria-labelledby="step-boards">
-        <header class="step-head">
-          <span class="step-num" aria-hidden="true">2</span>
-          <div>
-            <h2 id="step-boards">Boards</h2>
-            <p class="step-hint">The sheets you are cutting from.</p>
-          </div>
-        </header>
-        <div id="boards" class="boards"></div>
-        <button type="button" class="btn btn-add" data-action="add-board">Add another board size</button>
+      <section class="group" aria-labelledby="boards-title">
+        <h2 id="boards-title" class="group-title">Boards</h2>
+        <div id="boards" class="rows"></div>
+        <button type="button" class="add-btn" data-action="add-board"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Board size</button>
       </section>
 
-      <section class="step" aria-labelledby="step-pieces">
-        <header class="step-head">
-          <span class="step-num" aria-hidden="true">3</span>
-          <div>
-            <h2 id="step-pieces">Pieces</h2>
-            <p class="step-hint" id="pieces-hint" aria-live="polite">The parts you want to cut. Sizes are finished sizes.</p>
-          </div>
-        </header>
-        <div id="pieces" class="pieces"></div>
-        <button type="button" class="btn btn-add" data-action="add-piece">Add piece</button>
-        <fieldset id="fillers" class="fillers" hidden></fieldset>
+      <section class="group" aria-labelledby="pieces-title">
+        <h2 id="pieces-title" class="group-title">Pieces</h2>
+        <div id="pieces" class="rows"></div>
+        <button type="button" class="add-btn" data-action="add-piece"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add piece</button>
+        <div id="fillers" class="fillers" role="group" aria-labelledby="fillers-title" hidden></div>
       </section>
 
-      <div class="more-wrap">
-        <details class="more" id="more-settings">
-          <summary><span class="more-title">More settings</span> <span class="more-values" id="settings-summary"></span></summary>
-          <div class="settings-grid">
-            <fieldset class="setting">
-              <legend>Units</legend>
-              <div class="segmented">
-                <label><input type="radio" name="units" value="mm" data-scope="setting" data-field="units"><span>mm</span></label>
-                <label><input type="radio" name="units" value="cm" data-scope="setting" data-field="units"><span>cm</span></label>
-                <label><input type="radio" name="units" value="in" data-scope="setting" data-field="units"><span>inches</span></label>
-              </div>
-            </fieldset>
-            <div class="setting" id="kerf-field"></div>
-            <div class="setting" id="trim-field"></div>
-            <fieldset class="setting">
-              <legend>Cut style</legend>
-              <div class="choice-list">
-                <label><input type="radio" name="cutStyle" value="guillotine" data-scope="setting" data-field="cutStyle"><span><strong>Saw</strong> · straight through cuts, edge to edge</span></label>
-                <label><input type="radio" name="cutStyle" value="free" data-scope="setting" data-field="cutStyle"><span><strong>CNC</strong> · any layout</span></label>
-              </div>
-            </fieldset>
+      <section class="group settings" aria-label="Cutting">
+        <div class="setting">
+          <label class="setting-label" for="kerf">Blade kerf</label>
+          <div class="num"><input type="number" id="kerf" inputmode="decimal" min="0" step="any" data-scope="setting" data-field="kerf" aria-describedby="kerf-hint"><span class="unit" aria-hidden="true"></span></div>
+          <span class="sr-only" id="kerf-hint">The width of material each cut removes. A saw blade takes about 3 mm.</span>
+        </div>
+        <div class="setting">
+          <label class="setting-label" for="edge-trim">Edge trim</label>
+          <div class="num"><input type="number" id="edge-trim" inputmode="decimal" min="0" step="any" data-scope="setting" data-field="edgeTrim" aria-describedby="trim-hint"><span class="unit" aria-hidden="true"></span></div>
+          <span class="sr-only" id="trim-hint">Cut off each edge first, for chipped factory edges.</span>
+        </div>
+        <div class="setting" role="radiogroup" aria-labelledby="cut-style-title">
+          <span class="setting-label" id="cut-style-title">Cut style</span>
+          <div class="segmented">
+            <label title="Straight cuts from edge to edge, as on a table or panel saw. Lists the cut order."><input type="radio" name="cutStyle" value="guillotine" data-scope="setting" data-field="cutStyle"><span>Saw</span></label>
+            <label title="Any layout, for a CNC router, laser or waterjet."><input type="radio" name="cutStyle" value="free" data-scope="setting" data-field="cutStyle"><span>CNC</span></label>
           </div>
-        </details>
-      </div>
+        </div>
+      </section>
 
-
-      <div class="calc-row">
-        <p class="calc-stale" id="calc-stale" hidden>You changed something. The result is out of date.</p>
-        <button type="submit" class="btn btn-primary btn-big" id="calculate">Calculate</button>
-        <p class="calc-error" id="calc-error" role="alert"></p>
-      </div>
+      <a class="peek" href="#results" id="peek"></a>
     </form>
 
-    <section id="results" class="results" aria-labelledby="results-title" tabindex="-1">
-      <h2 id="results-title" class="results-title">Result</h2>
-      <div id="results-body"></div>
+    <section id="results" class="result-pane" aria-labelledby="results-title" tabindex="-1">
+      <h2 id="results-title" class="sr-only">Result</h2>
+      <div class="toolbar">
+        <div id="run-status" class="run-status" role="status"></div>
+        <div id="result-actions" class="result-actions" hidden>
+          <button type="button" class="btn btn-small" data-action="copy-link"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Share link</button>
+          <div class="export" role="group" aria-labelledby="export-title">
+            <span class="export-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="export-title">Export</span></span>
+            <button type="button" class="btn btn-small" data-action="export" data-format="png">Image</button>
+            <button type="button" class="btn btn-small" data-action="export" data-format="pdf">PDF</button>
+            <button type="button" class="btn btn-small" data-action="export" data-format="csv">CSV</button>
+          </div>
+          <span class="action-status" id="action-status" role="status"></span>
+        </div>
+      </div>
+      <div id="results-body" class="results-body"></div>
+      <p class="about">Runs in your browser. Nothing you enter leaves this page. <a href="https://github.com/eyueldk-labs/cutoptimizer">Source</a></p>
     </section>
   </main>
-
-  <footer class="footer">
-    <p>Cut Optimizer runs in your browser. Nothing you enter leaves this page. <a href="https://github.com/eyueldk-labs/cutoptimizer">Source on GitHub</a></p>
-  </footer>
   <p id="announcer" class="sr-only" aria-live="polite"></p>
 </body>
 </html>

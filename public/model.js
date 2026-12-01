@@ -8,16 +8,18 @@ export const PALETTE = ['#7fb3d5', '#f5b97f', '#9ed6a5', '#e59aa6', '#b8a6e0', '
 
 export const PRESETS = [
   { label: '2440 × 1220', mm: [2440, 1220] },
-  { label: '2800 × 2070', mm: [2800, 2070] },
   { label: '2500 × 1250', mm: [2500, 1250] },
-  { label: '4′ × 8′', mm: [2438, 1219], in: [96, 48] },
+  { label: '2800 × 2070', mm: [2800, 2070] },
+  { label: '3050 × 1525', mm: [3050, 1525] },
+  { label: '4 × 8 ft', mm: [2438, 1219], in: [96, 48] },
+  { label: '5 × 10 ft', mm: [3048, 1524], in: [120, 60] },
 ];
 
 export const LIMITS = { boards: 12, parts: 100, quantity: 99999, boardQuantity: 9999, size: 1e6, label: 40 };
 
 export function exampleState() {
   return {
-    boards: [{ id: 'b1', label: '', width: 2440, height: 1220, quantity: 1 }],
+    boards: [{ id: 'b1', width: 2440, height: 1220, quantity: 1 }],
     parts: [
       { id: 'p1', label: 'Small', width: 100, height: 150, quantity: 15, rotate: true, color: PALETTE[0] },
       { id: 'p2', label: 'Medium', width: 200, height: 300, quantity: 12, rotate: true, color: PALETTE[1] },
@@ -32,7 +34,7 @@ export function clearedState(previous) {
   const units = previous?.settings?.units ?? 'mm';
   const [w, h] = presetSize(PRESETS[0], units);
   return {
-    boards: [{ id: 'b1', label: 'Board', width: w, height: h, quantity: 1 }],
+    boards: [{ id: 'b1', width: w, height: h, quantity: null }],
     parts: [blankPart([])],
     settings: previous?.settings ? { ...previous.settings } : exampleState().settings,
     goal: { kind: 'list' },
@@ -53,6 +55,13 @@ export function newId(prefix, items) {
 export function nextColor(parts) {
   const used = new Set(parts.map((p) => p.color));
   return PALETTE.find((c) => !used.has(c)) ?? PALETTE[parts.length % PALETTE.length];
+}
+
+export function presetIndex(board, units) {
+  return PRESETS.findIndex((p) => {
+    const [w, h] = presetSize(p, units);
+    return (board.width === w && board.height === h) || (board.width === h && board.height === w);
+  });
 }
 
 export function presetSize(preset, units) {
@@ -139,7 +148,6 @@ export function sanitizeState(raw) {
   const units = UNITS[settings.units] ? settings.units : 'mm';
   const boards = uniqueIds((Array.isArray(raw.boards) ? raw.boards : []).slice(0, LIMITS.boards).filter((b) => b && typeof b === 'object').map((b) => ({
     id: String(b.id ?? ''),
-    label: text(b.label),
     width: size(b.width),
     height: size(b.height),
     quantity: b.quantity === null ? null : whole(b.quantity, 1, LIMITS.boardQuantity) ?? 1,
