@@ -6,7 +6,7 @@ import { type Shown, actions, isStale, store, useApp } from '@/app/store';
 import { CodeChip } from '@/components/job-panel';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -105,8 +105,11 @@ function ResultActions({ shown, stale }: { shown: Shown; stale: boolean }) {
   const chevron = <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
+      <Button variant="outline" size="sm" onClick={() => copyShareLink(store.getState().job)}>
+        <Link aria-hidden="true" />Share link
+      </Button>
       <DropdownMenu onOpenChange={(open) => open && warm()}>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger asChild disabled={stale}>
           <Button variant="outline" size="sm" className="group" onPointerEnter={warm}>
             <Copy aria-hidden="true" />Copy{chevron}
           </Button>
@@ -120,10 +123,6 @@ function ResultActions({ shown, stale }: { shown: Shown; stale: boolean }) {
           </DropdownMenuItem>
           <DropdownMenuItem disabled={stale} onSelect={() => copyCutList(shown)}>
             <MenuLine icon={<FileText />} label="Cut list" hint="Text" />
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => copyShareLink(store.getState().job)}>
-            <MenuLine icon={<Link />} label="Share link" />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -256,6 +255,10 @@ function SheetFigure({ group, n, units, partial, upright, parts }: {
             <span className="text-muted-foreground tabular-nums">× {count}</span>
           </li>
         ))}
+        <li className="inline-flex items-center gap-1.5">
+          <span className="offcut-swatch" aria-hidden="true" />
+          <span>Offcut</span>
+        </li>
       </ul>
       {d.turned && <p className="mt-1.5 text-[13px] text-muted-foreground">Shown upright to fit your screen. Pieces keep their real sizes.</p>}
       {group.sheet.cuts?.length ? <CutSequence cuts={group.sheet.cuts} units={units} turned={d.turned} open={open} onOpenChange={setOpen} activeCut={activeCut} /> : null}

@@ -352,8 +352,13 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   const text = (await copy(/^Cut list/, 'Cut list copied'))['text/plain'] ?? '';
   const verdict = (await readResult(page)).message.replace(/^[^:]+: /, '');
   check(text.startsWith(verdict) && /\nCut sequence:\n1\. /.test(text) && text.includes('Pieces ('), `${width}px: Copy Cut list puts a readable summary with the cut sequence on the clipboard`);
-  const link = (await copy(/^Share link/, 'Link copied'))['text/plain'] ?? '';
-  check(link.startsWith(`${base}#s=`), `${width}px: Copy Share link puts the job's link on the clipboard`);
+  await page.evaluate(() => navigator.clipboard.writeText('-'));
+  const linkWrites = await page.evaluate(() => window.clipboardWrites.length);
+  await page.getByRole('button', { name: 'Share link' }).click();
+  check(await toast(page, 'Link copied'), `${width}px: Share link confirms "Link copied"`);
+  check(await page.evaluate((n) => window.clipboardWrites.length === n + 1 && window.clipboardWrites[n], linkWrites), `${width}px: Share link writes to the clipboard while the click is handled`);
+  const link = (await clipboard())['text/plain'] ?? '';
+  check(link.startsWith(`${base}#s=`), `${width}px: Share link puts the job's link on the clipboard`);
   if (width === 1280) {
     const other = await context.newPage();
     await other.goto(link);
