@@ -229,7 +229,7 @@ function Fillers({ job }: { job: Job }) {
             id={`filler-${p.id}`}
             checked={chosen.has(p.id)}
             onCheckedChange={(c) => actions.setFiller(p.id, c === true)}
-            className="size-[15px] focus-visible:ring-0 focus-visible:ring-offset-0 [&_svg]:size-3"
+            className="size-[15px] border-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 [&_svg]:size-3"
           />
           <CodeChip color={p.color} code={pieceCode(i)} />
           <span className="truncate">{pieceName(job, p)}</span>
