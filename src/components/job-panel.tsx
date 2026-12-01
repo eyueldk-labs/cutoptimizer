@@ -175,7 +175,7 @@ function Pieces({ job }: { job: Job }) {
           const issue = issueOf(p.id);
           const err = (f: string) => (issue?.field === f ? { id: `${id}-error` } : null);
           return (
-            <div key={p.id} className="row piece-row">
+            <div key={p.id} className="row piece-row lit-row" data-part={p.id}>
               <ColorPicker
                 id={`${id}-color`}
                 className="c-sw"

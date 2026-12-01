@@ -164,7 +164,7 @@ function SheetSvg({ d, n, units, activeCut }: { d: Drawing; n: number; units: Un
       {d.pieces.map((p, i) => {
         const l = p.label;
         return (
-          <g key={i} className="piece-shape">
+          <g key={i} className="piece-shape" data-part={p.part.id}>
             <title>{`${p.part.name}: ${fmt(p.part.width!, units)} × ${fmt(p.part.height!, units)}${p.rotated ? ', rotated' : ''}`}</title>
             <rect x={p.x} y={p.y} width={p.w} height={p.h} fill={p.part.color} className="piece-rect" strokeWidth={d.stroke} />
             {l && (
@@ -249,7 +249,7 @@ function SheetFigure({ group, n, units, partial, upright, parts }: {
       </div>
       <ul className="mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px]" aria-label="Pieces on this board">
         {group.legend.map(({ part, count }) => (
-          <li key={part.id} className="inline-flex items-center gap-1.5">
+          <li key={part.id} className="lit-row inline-flex items-center gap-1.5 rounded-md px-1 -mx-1" data-part={part.id}>
             <CodeChip color={part.color} code={part.code} />
             <span>{part.name} {fmt(part.width!, units)} × {fmt(part.height!, units)}</span>
             <span className="text-muted-foreground tabular-nums">× {count}</span>
@@ -284,7 +284,7 @@ function PartTable({ shown }: { shown: Shown }) {
         </TableHeader>
         <TableBody>
           {desc.rows.map((r) => (
-            <TableRow key={r.part.id} className="hover:bg-transparent">
+            <TableRow key={r.part.id} className="lit-row hover:bg-transparent" data-part={r.part.id}>
               <TableHead scope="row" className="h-auto py-1.5 pl-0 font-medium text-foreground">
                 <span className="inline-flex items-center gap-2"><CodeChip color={r.part.color} code={r.part.code} />{r.part.name}</span>
               </TableHead>

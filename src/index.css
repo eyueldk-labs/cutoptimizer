@@ -374,3 +374,13 @@
   box-shadow: inset 0 0 0 1px var(--sheet-edge);
   background: repeating-linear-gradient(45deg, var(--waste-bg) 0 3px, var(--waste-line) 3px 4px);
 }
+
+/* Linked highlight: the piece under the pointer or focus, everywhere it appears. */
+[data-highlight] .piece-shape[data-lit="off"] .piece-rect { fill: var(--muted); }
+[data-highlight] .piece-shape[data-lit="off"] .piece-label { fill: var(--muted-foreground); opacity: 0.7; }
+[data-highlight] .piece-shape[data-lit="on"] .piece-rect { stroke: var(--foreground); }
+.lit-row { transition: background-color 0.12s; }
+[data-highlight] .lit-row[data-lit="on"] { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .lit-row { transition: none; }
+}

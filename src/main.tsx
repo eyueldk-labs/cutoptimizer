@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/App';
+import { startHighlight } from '@/app/highlight';
 import { actions, store } from '@/app/store';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import '@/index.css';
@@ -20,3 +21,4 @@ createRoot(document.getElementById('root')!).render(
 
 window.addEventListener('hashchange', actions.loadShared);
 store.start();
+startHighlight();

@@ -514,6 +514,25 @@ for (const [width, height] of [[1280, 800], [960, 600]]) {
   await context.close();
 }
 
+{
+  const { page, errors, context } = await openPage(1280, 800);
+  await settle(page);
+  const lit = (sel) => page.locator(sel).getAttribute('data-lit');
+  await page.locator('tr[data-part="p2"]').hover();
+  const on = await page.locator('.piece-shape[data-lit="on"]').count();
+  const off = await page.locator('.piece-shape[data-lit="off"]').count();
+  check(on === 12 && off > 0 && on === await page.locator('.piece-shape[data-part="p2"]').count(), `hovering a table row lights that piece's shapes only (${on} on, ${off} off)`);
+  check(await lit('.piece-row[data-part="p2"]') === 'on' && await lit('.legend li[data-part="p2"], li[data-part="p2"]') === 'on', 'hovering a table row lights its input row and legend entry');
+  await page.locator('.piece-shape[data-part="p1"]').first().hover();
+  check(await lit('tr[data-part="p1"]') === 'on' && await lit('tr[data-part="p2"]') === 'off', 'hovering a shape lights its table row');
+  await page.mouse.move(640, 25);
+  check(await page.evaluate(() => document.documentElement.dataset.highlight === undefined), 'moving away clears the highlight');
+  await page.focus('#part-p3-name');
+  check(await lit('tr[data-part="p3"]') === 'on', 'focusing a piece field lights that piece in the result');
+  check(errors.length === 0, `highlight: no console errors ${errors.join(' | ')}`);
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures.length ? `\n${failures.length} check(s) failed` : '\nAll checks passed');
