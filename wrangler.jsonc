@@ -3,7 +3,7 @@
   "compatibility_date": "2026-11-01",
   "account_id": "e9fc252cbf325df762ccd1a1ccca3ba7",
   "main": "dist/worker.js",
-  "build": { "command": "node scripts/build-worker.mjs" },
+  "build": { "command": "pnpm run build && node scripts/build-worker.mjs" },
   "workers_dev": false,
   "routes": [{ "pattern": "cut.pages.et", "custom_domain": true }]
 }
