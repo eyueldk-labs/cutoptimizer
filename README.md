@@ -9,6 +9,8 @@ It answers two questions:
 
 Saw mode keeps every cut straight through, edge to edge, and lists the cut order. CNC mode allows any layout. The solver accounts for blade kerf and edge trim.
 
+The result updates by itself a moment after you stop typing. The layout exports as an image (PNG), a printable cut sheet (PDF) with the cut order, or a spreadsheet (CSV) with one row per placed piece. A share link carries the whole job.
+
 ## Run it locally
 
 Serve the `public` folder with any static server:
@@ -31,9 +33,9 @@ Then open the address it prints. Opening `index.html` from disk does not work, b
 npm test
 ```
 
-The tests cover the solver and the share-link state model. They need Node 20 or newer and no packages.
+The tests cover the solver, the share-link state model, and the exports. They need Node 20 or newer and no packages.
 
-To check the page in a real browser, install Playwright and run the smoke script. It serves `public`, drives every goal at desktop and phone widths, and saves screenshots to the folder you name:
+To check the page in a real browser, install Playwright and run the smoke script. It serves `public`, drives every goal at two laptop and two phone sizes, checks the automatic recalculation, the exports and Cancel, and saves screenshots to the folder you name:
 
 ```sh
 node scripts/smoke.mjs shots
@@ -44,6 +46,8 @@ node scripts/smoke.mjs shots
 - `public/solver.js` is the solver. It has no DOM code, so Node and the web worker both import it.
 - `public/solver-worker.js` runs the solver off the main thread.
 - `public/model.js` holds the app state shape, unit conversion, and the share-link format.
+- `public/drawing.js` turns a result into board drawings, legends and the per-piece table, for the page and every export.
+- `public/export.js` builds the PNG, PDF and CSV files. `public/pdf.js` is the small PDF writer it uses, with no dependencies.
 - `public/app.js`, `public/index.html`, and `public/styles.css` are the page.
 - `wrangler.jsonc` serves `public` as static assets on Cloudflare Workers.
 
